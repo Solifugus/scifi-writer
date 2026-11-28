@@ -68,7 +68,8 @@ Stories live outside this repository, in a stories folder the author chooses
 <story>/
 	story.md                  premise and settings for this story
 	plot.md                   the author's plot: chapters and beats
-	style.md                  voice, tense, point of view (optional)
+	style.md                  the voice: chosen traits, tense, point of view (optional)
+	patterns.md               phrasings to flag in drafts (optional; defaults offered)
 	rules.md                  writing rules (optional; defaults offered)
 	characters/<name>.md      (optional)
 	settings/<name>.md        places, technology, history (optional)
@@ -192,6 +193,72 @@ Before sending, the size is checked against the model's context window, and
 if it does not fit, the earliest whole chapters are cut back first. The packet
 says what was cut.
 
+## 5a. Style: traits, not imitation
+
+The author supplies concepts, not prose, so the voice comes from elsewhere: from
+traits picked out of authors whose prose works, mixed per story. A trait is a
+description and, where it can be, a measurement. Never the author's text.
+
+**The style library** lives beside the stories, in `~/stories/.style/`, shared by
+every story and never part of this repository:
+
+```
+.style/
+	sources/<author>/<excerpt>.md    passages to study (see below)
+	traits/<author>.md               what was found in them
+```
+
+**Studying a source.** For each author, a few passages of a page or two:
+
+- public-domain authors (Wells, Verne, Doyle, London, Shelley, Burroughs and
+  the like) can be studied freely, and a starter set of their excerpts can
+  ship in `examples/style/`;
+- passages from books the author owns, by living authors, are pasted into
+  `sources/` for private study. They are never committed, never shipped, and
+  never sent with a draft. A model sees them only when studying them.
+
+Studying produces `traits/<author>.md` in two parts:
+
+1. **Measured**, by gBASIC, with no model: sentence length (mean and spread),
+   paragraph length, share of dialogue, words per dialogue line, how often
+   sentences open with the subject, adverbs per thousand words, dialogue tags
+   other than *said*, words a passage repeats. These are counts, so they are
+   tested and they compare across authors.
+2. **Described**, by the model, as short named traits, each with what it
+   does and why it works: "enters scenes late and leaves early", "one concrete
+   sensory detail per beat, never three", "lets dialogue carry exposition the
+   characters would plausibly say". The author edits, deletes and renames
+   them.
+
+**Mixing.** A story's `style.md` takes traits by name from any number of
+authors, plus tense and point of view, and target ranges for the measured
+ones (for example a sentence-length spread at least as wide as one author's).
+What a draft is sent is the traits' descriptions, never a source passage and
+never "write like" a named author: a description is what the model can
+follow, and it keeps the result from being a pastiche of one writer.
+
+**Checking.** After a draft, the measured traits are computed on it and shown
+against the targets, beside the pattern check below. A drift is shown, not
+corrected; whether to revise is the author's call.
+
+**`patterns.md`** lists phrasings to flag, one per item, each a plain
+description and a match:
+
+```markdown
+- [x] "Not X but Y" turns: `wasn't .{1,60}, but`
+- [x] A shiver down the spine: `shiver (ran|went) (down|up)`
+- [x] Three adjectives in a row
+- [x] A chapter that ends on a one-line paragraph
+```
+
+Most are regular expressions; a few, like the last two, are small built-in
+checks named in words. Matches are highlighted in the editor and counted in
+the Critique tab. Nothing is judged by a model: a model's habits are what is
+being caught, so a model is the wrong judge. The list grows whenever the
+author notices a new habit, and a pattern can be marked as one model's
+(`model: mistral-nemo`), so the list also becomes a record of each model's
+tics.
+
 ## 6. The model
 
 - **Providers.** Three, chosen in `~/.config/scifi-writer/settings.md`:
@@ -313,12 +380,16 @@ the window offscreen (`QT_QPA_PLATFORM=offscreen`) with `ui.invoke`, as the
    no heading names, a beat naming an unknown character).
 3. **Talking.** The chat tab and the Packet tab, over the asynchronous model
    paths: mock, Ollama and Claude Code.
-4. **Build-out.** Draft a chapter from its beats; keep the previous text;
-   write its summary.
-5. **Critique and revise.** Critique items with boxes; revise with the ticked
+4. **Build-out.** Draft a chapter from its beats, with the story's traits;
+   keep the previous text; write its summary; the pattern check and the
+   measured traits shown on the draft.
+5. **The style library.** Study a source into measured and described traits;
+   mix traits into a story's `style.md`; a starter set of public-domain
+   excerpts.
+6. **Critique and revise.** Critique items with boxes; revise with the ticked
    ones; compare and keep or discard.
-6. **Compile.** Manuscript, PDF, EPUB.
-7. **The core.** Move the shared parts into their library when the Hello Earth
+7. **Compile.** Manuscript, PDF, EPUB.
+8. **The core.** Move the shared parts into their library when the Hello Earth
    port begins.
 
 ## 11. Repository layout
