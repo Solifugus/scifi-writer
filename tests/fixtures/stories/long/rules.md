@@ -1,0 +1,2 @@
+- [x] Keep one point of view per scene.
+- [ ] Roughly 30% narration, 70% dialogue.

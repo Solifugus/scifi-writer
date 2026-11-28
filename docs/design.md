@@ -263,9 +263,11 @@ tics.
 
 ## 6. The model
 
-- **Providers.** Three, chosen in `~/.config/scifi-writer/settings.md`:
+- **Providers.** Three, chosen in `~/.config/scifi-writer/settings.md`
+  (front matter; `templates/settings.md` lists every key) and switchable
+  for the session from the AI menu:
   - **`ollama`** (the default, with `mistral-nemo`): the local RTX 3070 box,
-    through its OpenAI-compatible endpoint. Free and private.
+    through its own `/api/chat`, streamed. Free and private.
   - **`claude-code`**: the author's Claude subscription, through the
     installed Claude Code CLI run headless (`claude -p`). No API credit
     needed; requests count against the subscription's usage limits.
@@ -285,13 +287,17 @@ tics.
     the handle (`handle.poll()`, `handle.read()`, neither blocks).
 - **The `claude-code` call.** Run so that it is a plain completion, not an
   agent, and stays small:
-  `claude -p <prompt> --system-prompt <system> --tools "" --strict-mcp-config
-  --setting-sources "" --no-session-persistence --output-format json`
-  (or `stream-json`). Without these it brings Claude Code's own system prompt,
-  tools and settings into every request. The child is started with
-  `env: { ANTHROPIC_API_KEY: nothing }`, because a key in the environment
-  takes precedence over the subscription login, and an unfunded key fails
-  with "Credit balance is too low".
+  `claude -p --system-prompt-file <file> --tools "" --strict-mcp-config
+  --setting-sources "" --no-session-persistence --output-format stream-json
+  --verbose --include-partial-messages`, with the question written to its
+  stdin. Without these flags it brings Claude Code's own system prompt,
+  tools and settings into every request. The story goes in a file and the
+  question on stdin because Linux limits one argument to 128 KiB, and a
+  novel's packet is larger. `claude -p` takes one prompt, so the
+  conversation so far is written out ahead of the question. The child is
+  started with `env: { ANTHROPIC_API_KEY: nothing }`, because a key in the
+  environment takes precedence over the subscription login, and an
+  unfunded key fails with "Credit balance is too low".
 - **Streaming.** Both paths stream. `http` delivers `data` events as bytes
   arrive, and Ollama's `/api/chat` with `stream: true` sends one JSON line per
   piece; Claude Code's `--output-format stream-json` with

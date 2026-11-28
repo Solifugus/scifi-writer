@@ -71,6 +71,72 @@ row:        3 The Answer · planned
 start on:   false
 -- name Halvorsen as known, and the check goes
 status:     · no checks rows 0
+-- talk about chapter 2, with the mock
+about:      About chapter 2
+model:      Mock · idle
+checked:    ["use_mock"]
+asking:     Mock · answering, 0 s
+send on:    false, stop on true, ask []
+streaming:  true
+model:      Mock · idle
+says:       Answered.
+send on:    true, stop on false
+  | **You**, about chapter 2:
+  | 
+  | Does chapter 2 move too fast?
+  | 
+  | **Mock**:
+  | 
+  | This is the mock model, which answers without reading. You asked: “Does chapter 2 move too fast?” The packet held 9 parts, about 878 tokens: instructions, story.md, rules.md, plot.md, characters/ada.md, chapters/01-the-signal.md, chapters/02-nobody-believes-her.md, chapters/03-the-answer.md, the question.
+-- the packet for the next question
+tab:        Packet
+head:       Chat, to Mock: 3,831 characters, about 958 tokens of 7,168.
+  instructions · what the model is asked to be · 361
+  story.md · whole · 633
+  rules.md · 7 ticked rules · 384
+  plot.md · whole · 503
+  characters/ada.md · named in chapter 2's beats · 702
+  chapters/01-the-signal.md · whole, the chapter before · 603
+  chapters/02-nobody-believes-her.md · whole, the chapter in view · 200
+  chapters/03-the-answer.md · nothing written yet · 82
+  the conversation · 2 earlier messages · 335
+  the question · as typed · 14
+  ===== system =====
+  ----- story.md (whole) -----
+  ----- rules.md (7 ticked rules) -----
+  ----- plot.md (whole) -----
+  ----- characters/ada.md (named in chapter 2's beats) -----
+  ----- chapters/01-the-signal.md (whole, the chapter before) -----
+  ----- chapters/02-nobody-believes-her.md (whole, the chapter in view) -----
+  ----- chapters/03-the-answer.md (nothing written yet) -----
+  ===== user =====
+  ===== assistant =====
+  ===== user =====
+text:       read only true, ends with the question true
+chapter 1:  Chat, to Mock: 3,714 characters, about 929 tokens of 7,168.
+chapter 3:  Chat, to Mock: 3,901 characters, about 976 tokens of 7,168.
+typed:      Chat, to Mock: 3,910 characters, about 978 tokens of 7,168.
+-- the second question carries the first exchange
+turns:      4
+packet:     Chat, to Mock: 4,229 characters, about 1,058 tokens of 7,168.
+last:       This is the mock model, which answers without reading. You asked: “And chapter 3? Tell me.” The packet held 10 parts, about 978 tokens: instructions, story.md, rules.md, plot.md, characters/ada.md, chapters/01-the-signal.md, chapters/02-nobody-believes-her.md, chapters/03-the-answer.md, the conversation, the question.
+-- stop an answer halfway
+model:      Mock · idle, says Stopped.
+kept:       stopped, partial true
+-- a packet too big for the model
+packet:     Chat, to Mock: 3,023 characters, about 756 tokens of 300: too big to send, even cut back.
+Cut: chapters/01-the-signal.md cut back to its summary.
+Cut: chapters/02-nobody-believes-her.md cut back to its summary.
+Cut: the conversation's first 3 exchanges left out.
+says:       The packet is too big for Mock, even cut back: see the Packet tab.
+busy:       false, turns 6
+-- choose a model
+model:      Claude Code · idle, checked ["use_claude"]
+packet:     Chat, to Claude Code: 4,274 characters, about 1,069 tokens of 198,976.
+model:      Ollama · mistral-nemo · idle, checked ["use_ollama"]
+model:      Mock · idle, checked ["use_mock"]
+-- a new conversation
+turns:      0, log [], says A new conversation.
 -- open a folder that is not a story
 says:       There is no story.md in <work>.
 title:      scifi-writer — The Signal

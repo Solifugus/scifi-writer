@@ -55,11 +55,22 @@ either way.
 - A dialog raised inside a handler stops the timers, so a self-test calls
   `ask_*` functions directly with a timer answering, never through
   `win.invoke` of a menu item. Errors go to the status bar, not a dialog.
-- `to` and `load` are reserved (`from` is not); `copy(a, b)` copies a file.
+- `to`, `load`, `error` and `on` are reserved (`from` is not); `copy(a, b)`
+  copies a file. There is no `int`: `floor` (undocumented) truncates.
 - Arrays join with `concat(a, b)`, never `+`; there are no `=>` lambdas.
 - `upper`/`lower` fold ASCII only, so name checks treat only A-Z as capitals.
 - The Claude Code child is started with `env: { ANTHROPIC_API_KEY: nothing }`;
-  a key in the environment overrides the subscription login.
+  a key in the environment overrides the subscription login. The story goes
+  in `--system-prompt-file` and the question on stdin (128 KiB per argument).
+- A field a JSON line may lack is read with `default(msg["x"], false) = true`:
+  comparing `unknown` gives `unknown`, and an `unknown` condition raises.
+- One pump timer (`timer.every(0.05)` in main) advances a running request
+  and, in the self-test, answers dialogs. `ui.answer` raises when no dialog
+  is open, so dialogs set `g.asking`. A test waits for a request with
+  `wait until not g.talk.busy for 10 seconds`.
+- `src/model.bas` and `src/packet.bas` are pure: the program does every
+  `http.start` and `process.start`, so both are tested with canned bytes
+  (`tests/talk_test.bas`). `--live ollama|claude-code` runs one real chat.
 
 ## Commands
 

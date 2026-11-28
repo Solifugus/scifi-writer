@@ -14,7 +14,7 @@ without being shown to you first.
 - [docs/findings.md](docs/findings.md) — what building this in gBASIC cost,
   for improving gBASIC.
 
-Status: stage 2 of the design (§10) is done. The window opens a story folder
+Status: stage 3 of the design (§10) is done. The window opens a story folder
 or starts a new one from `templates/`, reads the whole story into records,
 and lists its parts in a tree: chapters come from the plot and the chapter
 files together, each with its status, and a chapter the plot names but no
@@ -24,13 +24,25 @@ names, a title or number that differs, a beat naming someone with no
 character file, front matter that does not read), and choosing one opens the
 file at its line. Files are edited in the memo with a modified marker,
 previewed as Markdown and saved; unsaved text is kept under the story's
-`.history/` rather than lost. No model is connected yet.
+`.history/` rather than lost.
+
+The Chat tab talks about the story with a model, about the chapter chosen in
+the tree or the whole story, and the answer streams in while the window stays
+usable (Stop ends it). The Packet tab shows exactly what the next request
+sends: each part, how it is sent (whole, by its ends, by its summary), its
+size against the model's context window, and what was cut back to fit. The
+AI menu switches between Ollama (mistral-nemo by default), the Claude
+subscription through Claude Code, and a mock that needs neither. Settings
+live in `~/.config/scifi-writer/settings.md`; `templates/settings.md` lists
+them. Drafting is the next stage.
 
     make run                          start it
     make run STORY=examples/stories/the-signal
     make test                         offline checks, including the window's
                                       own drive-through (--self-test)
-    make spikes                       the live Ollama and Claude checks
+    make spikes                       the live Ollama and Claude checks,
+                                      including one real chat through the
+                                      window's own code (--live)
 
 ## License
 

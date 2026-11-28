@@ -221,3 +221,72 @@ this repository never edits it. Design context: [design.md](design.md) §9.
   (`compare(a, "<", b)`), and plain `<` already orders text.
 - **Workaround:** `concat`, a loop, plain `<`. RULES.md or UNLEARN could
   list `concat` beside "no `+` on arrays".
+
+## 2026-11-28 — CC — while: estimating a packet's tokens (stage 3)
+- **Type:** agent-stumble
+- **Severity:** low
+- **What:** wrote `int(x)` to truncate, as in BASIC and Python. There is no
+  `int`; `--check` passed the file and the call failed at run time
+  ("undefined function: int"). `floor` exists and works, but
+  `gbasic --doc floor` answers "no entry for floor (a builtin the reference
+  does not describe yet)", so the binary knows the name and the docs do not.
+  A `--check` that resolved call names against builtins and loaded
+  libraries would catch this class (and `+` on arrays is the same story at
+  the type level).
+- **Workaround:** `floor((chars + 3) / 4)`.
+
+## 2026-11-28 — CC — while: sorting chapters by number (stage 3)
+- **Type:** doc-gap
+- **Severity:** low
+- **What:** `insert(array, index, value)` changes the array it is given *and*
+  returns it, while a function written in gBASIC gets a copy of what it is
+  passed. `gbasic --doc insert` gives the signature only, so whether to write
+  `insert(out, i, x)` or `out = insert(out, i, x)` takes an experiment. Both
+  work.
+- **Workaround:** `out = insert(out, at, c)`, which reads right either way.
+
+## 2026-11-28 — CC — while: writing the model and talking code (stage 3)
+- **Type:** agent-stumble
+- **Severity:** low
+- **What:** two more reserved words used as names, each refused at parse
+  time with a clear message: `error = ""` ("'error' is a reserved word")
+  and `on = []` ("'on' is a reserved word"). With `to` and `load` from
+  earlier stages, that is four ordinary English words an agent reaches for
+  as variable names. A list of reserved words in `--doc` (there is no
+  `gbasic --doc reserved`) would let an agent check before writing.
+- **Workaround:** `failed`, `ticked`.
+
+## 2026-11-28 — CC — while: reading Ollama's stream (stage 3)
+- **Type:** agent-stumble
+- **Severity:** medium
+- **What:** `if msg["done"] = true then` raises "unknown cannot be used as a
+  condition" when the line has no `done` field, as Ollama's error line
+  (`{"error": "..."}`) does not. Comparing an unknown gives unknown, and an
+  unknown condition raises. Correct by the language's rules, but the stage 0
+  spike carried this line for a day without meeting a line that lacked the
+  field, so the trap is latent until a model is missing. The same shape
+  waited in the Claude Code reader (`msg["is_error"] = true`).
+- **Workaround:** `default(msg["done"], false) = true`. A test that feeds an
+  error line through each reader now covers both.
+
+## 2026-11-28 — CC — while: one pump timer for the window (stage 3)
+- **Type:** missing-feature
+- **Severity:** low
+- **What:** the program has one repeating timer that advances a running
+  request and, in the self-test, answers dialogs with `ui.answer`. Before
+  stage 3 its ticks only arrived during a dialog; with `wait until` they
+  arrive all the time, and `ui.answer` raises "no dialog is open". Nothing
+  says whether a dialog is open (`ui.asking()` or similar), so the program
+  sets a flag of its own around each `choose_*` call.
+- **Workaround:** `g.asking`, set and cleared around each dialog.
+
+## 2026-11-28 — CC — while: the self-test of the Chat tab (stage 3)
+- **Type:** language-surprise (a good one)
+- **Severity:** low
+- **What:** `wait until not g.talk.busy for 10 seconds`, inside a function the
+  program calls, runs the event loop with every watch of the program still
+  live, so a test can start an asynchronous request, wait for it, and read
+  the window afterwards, without `ui.run()`. This made a deterministic test
+  of streaming (mock provider, pump timer, Stop halfway) take a dozen lines.
+  Worth a recipe in the ui cookbook: it is not mentioned there.
+- **Workaround:** none needed.

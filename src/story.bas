@@ -202,6 +202,31 @@ library story
         return unknown
     end function
 
+    ' The characters and settings a text names, in the story's order: each
+    ' whose name, or a word of it, or its file stem appears as a word in the
+    ' text. "Ada" names Ada Okafor; so does "ada" in the stem ada.md.
+    ' Returns [ { path, name, fields } ].
+    function named_in(s, text)
+        said = []
+        for each tok in split(replace(replace(text, chr(10), " "), "-", " "), " ")
+            said = append(said, lower(_bare(tok)))
+        end for
+        found = []
+        for each p in concat(s.characters, s.settings)
+            hit = false
+            for each w in split(p.name + " " + replace(stem(p.path), "-", " "), " ")
+                w = lower(_bare(w))
+                if len(w) > 2 and contains(said, w) then
+                    hit = true
+                end if
+            end for
+            if hit then
+                found = append(found, p)
+            end if
+        end for
+        return found
+    end function
+
     ' Capitalised words in the beats that no character or setting is called,
     ' each once, at its first beat: [ { name, line } ].
     '
@@ -573,6 +598,19 @@ library story
             end if
         end for
         return false
+    end function
+
+    ' The paragraphs of a file's prose: its body split at blank lines, with
+    ' scene breaks (`* * *`) left out.
+    function paragraphs(text)
+        out = []
+        for each para in split(replace(body(text), chr(13), ""), chr(10) + chr(10))
+            p = trim(para)
+            if p != "" and _is_word(replace(p, " ", "")) then
+                out = append(out, p)
+            end if
+        end for
+        return out
     end function
 
     ' The body to preview: the file without its front matter. A file whose

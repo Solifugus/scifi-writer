@@ -19,4 +19,6 @@ check:
 spikes:
 	QT_QPA_PLATFORM=offscreen gbasic spikes/ollama_stream.bas
 	QT_QPA_PLATFORM=offscreen gbasic spikes/claude_stream.bas
+	QT_QPA_PLATFORM=offscreen gbasic src/scifi_writer.bas --live ollama
+	QT_QPA_PLATFORM=offscreen gbasic src/scifi_writer.bas --live claude-code
 	gbasic spikes/frontmatter_canon.bas

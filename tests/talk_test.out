@@ -1,0 +1,131 @@
+== named in
+  Ada shows the director, Halvorsen. -> ["Ada Okafor"]
+  At Carrow Hill, nothing. -> ["Carrow Hill Observatory"]
+  an okafor; ADA -> ["Ada Okafor"]
+  Nobody at all. -> []
+  paragraphs of chapter 1: 2
+== chat, no chapter in view
+  size: 3,669 characters, about 918 tokens of 7,000
+  instructions · what the model is asked to be · 303
+  story.md · whole · 614
+  rules.md · 7 ticked rules · 384
+  plot.md · whole · 503
+  characters/ada.md · whole · 681
+  settings/observatory.md · whole · 420
+  chapters/01-the-signal.md · whole · 550
+  chapters/02-nobody-believes-her.md · whole · 179
+  the question · as typed · 21
+  messages: 1, last user: Does the ending land?
+== chat about chapter 2, with an unsaved edit and a conversation
+  size: 2,971 characters, about 743 tokens of 7,000
+  instructions · what the model is asked to be · 361
+  story.md · whole · 614
+  rules.md · 7 ticked rules · 384
+  plot.md · whole · 503
+  characters/ada.md · named in chapter 2's beats · 702
+  chapters/01-the-signal.md · whole, the chapter before · 115
+  chapters/02-nobody-believes-her.md · whole, the chapter in view · 200
+  the conversation · 2 earlier messages · 51
+  the question · as typed · 29
+  edit sent: true
+  looking at: true
+  roles: user, assistant, user
+== the long story, chapter 5 in view
+  size: 2,323 characters, about 581 tokens of 7,000
+  instructions · what the model is asked to be · 349
+  story.md · whole · 147
+  rules.md · 1 ticked rule · 73
+  plot.md · whole · 315
+  characters/wren.md · named in chapter 5's beats · 90
+  settings/tower.md · named in chapter 5's beats · 120
+  chapters/01-arrival.md · summary · 82
+  chapters/02-the-lamp.md · summary · 80
+  chapters/03-a-ship.md · first and last paragraphs · 386
+  chapters/04-the-keepers-log.md · whole, the chapter before · 640
+  the question · as typed · 23
+  ends: true
+== the long story, no chapter in view, cut to fit
+  whole: 3,551 characters, about 888 tokens of 100,000
+  size: 3,065 characters, about 767 tokens of 788, cut back to fit
+  instructions · what the model is asked to be · 303
+  story.md · whole · 147
+  rules.md · 1 ticked rule · 73
+  plot.md · whole · 315
+  characters/tomas.md · whole · 78
+  characters/wren.md · whole · 69
+  settings/tower.md · whole · 99
+  chapters/01-arrival.md · summary · 82
+  chapters/02-the-lamp.md · whole · 618
+  chapters/03-a-ship.md · whole · 581
+  chapters/04-the-keepers-log.md · whole · 620
+  the conversation · 2 earlier messages · 51
+  the question · as typed · 9
+  cut: chapters/01-arrival.md cut back to its summary
+  size: 1,500 characters, about 375 tokens of 300: too big to send, even cut back
+  instructions · what the model is asked to be · 303
+  story.md · whole · 147
+  rules.md · 1 ticked rule · 73
+  plot.md · whole · 315
+  characters/tomas.md · whole · 78
+  characters/wren.md · whole · 69
+  settings/tower.md · whole · 99
+  chapters/01-arrival.md · summary · 82
+  chapters/02-the-lamp.md · summary · 80
+  chapters/03-a-ship.md · first paragraph (it has no summary) · 151
+  chapters/04-the-keepers-log.md · summary · 74
+  the question · as typed · 9
+  cut: chapters/01-arrival.md cut back to its summary
+  cut: chapters/02-the-lamp.md cut back to its summary
+  cut: chapters/03-a-ship.md cut back to its summary
+  cut: chapters/04-the-keepers-log.md cut back to its summary
+  cut: the conversation's first exchange left out
+  1,500 characters, about 375 tokens of 50: too big to send, even cut back, fits false
+== rendered
+  ===== system =====
+  ----- story.md (whole) -----
+  ----- rules.md (7 ticked rules) -----
+  ----- plot.md (whole) -----
+  ----- characters/ada.md (named in chapter 1's beats) -----
+  ----- chapters/01-the-signal.md (whole, the chapter in view) -----
+  ----- chapters/02-nobody-believes-her.md (nothing written yet) -----
+  ===== user =====
+== settings
+  defaults: Ollama · mistral-nemo, context 8192, budget 7168, http://localhost:11434
+  file: Claude Code · sonnet, context 200000, reply 1024, ollama llama3.1:8b 16384 []
+  switched: Ollama · llama3.1:8b, context 16384
+  bad: Ollama · mistral-nemo [unknown provider "carrier-pigeon"; using ollama]
+  broken: Ollama · mistral-nemo [broken.md line 2: a [list] is never closed]
+  missing: Ollama · mistral-nemo
+== the ollama request
+  POST http://192.0.2.7:11434/api/chat, timeout 900
+  model llama3.1:8b, stream true, options {"num_ctx":16384,"num_predict":1024}
+  roles: ["system","user","assistant","user"], system is the packet's: true
+== the ollama stream
+  in 1-byte reads: 6 pieces, done true: The first two beats share a scene. []
+  in 7-byte reads: 6 pieces, done true: The first two beats share a scene. []
+  in 64-byte reads: 6 pieces, done true: The first two beats share a scene. []
+  in 100000-byte reads: 6 pieces, done true: The first two beats share a scene. []
+  error: model 'mistral-nemo' not found, done false
+  a partial line waits: [{"message]
+== the claude code call
+  args: -p | --system-prompt-file | /tmp/system.md | --tools |  | --strict-mcp-config | --setting-sources |  | --no-session-persistence | --output-format | stream-json | --verbose | --include-partial-messages | --model | sonnet
+  no model: 13 args
+  > The conversation so far:
+  > 
+  > Author: Is Ada likeable?
+  > 
+  > You: She is dry, which reads as guarded.
+  > 
+  > The author now says:
+  > 
+  > Does chapter 2 move too fast?
+  one message: Just this.
+== the claude code stream
+  in 1-byte reads: 3 pieces: She counts things. | result She counts things., error false
+  in 13-byte reads: 3 pieces: She counts things. | result She counts things., error false
+  in 100000-byte reads: 3 pieces: She counts things. | result She counts things., error false
+  error: Not logged in, error true, pieces 0
+== the mock
+  This is the mock model, which answers without reading. You asked: “Does chapter 2 move too fast?” The packet held 8 parts, about 844 tokens: instructions, story.md, rules.md, plot.md, characters/ada.md, chapters/01-the-signal.md, chapters/02-nobody-believes-her.md, the question.
+  34 pieces, rejoined true, first [This ]
+  from a file: Chapter 2 moves quickly: both beats are one scene, so Halvorsen's refusal lands before the reader has felt the closure letter.
