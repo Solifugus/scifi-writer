@@ -17,12 +17,13 @@
   the question · as typed · 21
   messages: 1, last user: Does the ending land?
 == chat about chapter 2, with an unsaved edit and a conversation
-  size: 2,971 characters, about 743 tokens of 7,000
+  size: 3,419 characters, about 855 tokens of 7,000
   instructions · what the model is asked to be · 361
   story.md · whole · 614
   rules.md · 7 ticked rules · 384
   plot.md · whole · 503
   characters/ada.md · named in chapter 2's beats · 702
+  settings/observatory.md · whole; the beats do not name it · 446
   chapters/01-the-signal.md · whole, the chapter before · 115
   chapters/02-nobody-believes-her.md · whole, the chapter in view · 200
   the conversation · 2 earlier messages · 51
@@ -31,11 +32,12 @@
   looking at: true
   roles: user, assistant, user
 == the long story, chapter 5 in view
-  size: 2,323 characters, about 581 tokens of 7,000
+  size: 2,429 characters, about 608 tokens of 7,000
   instructions · what the model is asked to be · 349
   story.md · whole · 147
   rules.md · 1 ticked rule · 73
   plot.md · whole · 315
+  characters/tomas.md · whole; the beats do not name it · 104
   characters/wren.md · named in chapter 5's beats · 90
   settings/tower.md · named in chapter 5's beats · 120
   chapters/01-arrival.md · summary · 82
@@ -86,6 +88,7 @@
   ----- rules.md (7 ticked rules) -----
   ----- plot.md (whole) -----
   ----- characters/ada.md (named in chapter 1's beats) -----
+  ----- settings/observatory.md (whole; the beats do not name it) -----
   ----- chapters/01-the-signal.md (whole, the chapter in view) -----
   ----- chapters/02-nobody-believes-her.md (nothing written yet) -----
   ===== user =====
@@ -126,6 +129,6 @@
   in 100000-byte reads: 3 pieces: She counts things. | result She counts things., error false
   error: Not logged in, error true, pieces 0
 == the mock
-  This is the mock model, which answers without reading. You asked: “Does chapter 2 move too fast?” The packet held 8 parts, about 844 tokens: instructions, story.md, rules.md, plot.md, characters/ada.md, chapters/01-the-signal.md, chapters/02-nobody-believes-her.md, the question.
-  34 pieces, rejoined true, first [This ]
+  This is the mock model, which answers without reading. You asked: “Does chapter 2 move too fast?” The packet held 9 parts, about 956 tokens: instructions, story.md, rules.md, plot.md, characters/ada.md, settings/observatory.md, chapters/01-the-signal.md, chapters/02-nobody-believes-her.md, the question.
+  35 pieces, rejoined true, first [This ]
   from a file: Chapter 2 moves quickly: both beats are one scene, so Halvorsen's refusal lands before the reader has felt the closure letter.

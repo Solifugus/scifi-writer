@@ -28,13 +28,87 @@ library packet
             heading = story.plot_chapter(s, focus)
             intro = intro + nl + nl + "The author is looking at chapter " + focus + ("" if is_unknown(heading) else ": " + heading.title) + "."
         end if
-        sections = _story_sections(s, focus, unsaved)
-        turns = history
-        cut = []
-        p = _assemble("chat", intro, sections, turns, question, budget)
+        return _fit("chat", intro, _story_sections(s, focus, unsaved), history, question, budget)
+    end function
 
-        ' Too big: the earliest chapters go back to their summaries first,
-        ' then the oldest exchanges of the conversation.
+    ' A draft request: write chapter `number` from its beats, in about
+    ' `words` words. The chapter's file is sent as it stands only when it
+    ' already holds prose, since the draft replaces it. `reply` is the
+    ' tokens kept for the answer, which the caller has taken off `budget`.
+    function draft(s, number, words, unsaved, budget, reply)
+        nl = chr(10)
+        heading = story.plot_chapter(s, number)
+        title = "" if is_unknown(heading) else heading.title
+        intro = "You are drafting prose for a novelist. The author designs the plot; you write chapter " + number + " from its beats." + nl + nl + "Write every beat, in order, and invent no new events: what is not in a beat is texture (sensation, gesture, dialogue, thought), never plot. Follow the story's style and its rules. Keep the point of view and tense that story.md gives. Pick up from where the chapter before ends." + nl + nl + "Write only the chapter's prose, in Markdown: no title, no heading, no notes before or after it. Mark a scene break with a line holding * * *." + nl + nl + "The story's files follow, each under a line naming it."
+        sections = []
+        for each sec in _story_sections(s, number, unsaved)
+            if sec.how = "whole, the chapter in view" then
+                if count(story.paragraphs(sec.text)) > 0 then
+                    sec.how = "as it stands; the draft replaces it"
+                    sections = append(sections, sec)
+                end if
+            else
+                sections = append(sections, sec)
+            end if
+        end for
+        ask = "Write chapter " + number + (", “" + title + "”," if title != "" else "") + " in about " + _thousands(words) + " words. Its beats, in order:" + nl
+        if not is_unknown(heading) then
+            for each b in heading.beats
+                ask = ask + nl + "- " + b.text
+            end for
+        end if
+        p = _fit("draft", intro, sections, [], ask, budget)
+        p.reply = reply
+        return p
+    end function
+
+    ' A summary request: two or three sentences on one chapter's text, for
+    ' its front matter, where the packets of later chapters find it.
+    function summary(s, path, number, text, budget, reply)
+        heading = story.plot_chapter(s, number)
+        title = "" if is_unknown(heading) else heading.title
+        intro = "You summarise the chapters of a story for its author, so that later chapters can be written without the whole text. Say what happens and what changes, plainly, in the story's own terms."
+        sections = [_fixed(path, "whole, the chapter to summarise", story.body(text))]
+        ask = "Summarise chapter " + number + (", “" + title + "”," if title != "" else "") + " in two or three sentences. Write only the summary, as plain prose on one line."
+        p = _fit("summary", intro, sections, [], ask, budget)
+        p.reply = reply
+        return p
+    end function
+
+    ' How long a chapter's draft should be: its own `target_words`, else the
+    ' story's `target_words` shared among the plot's chapters (to the
+    ' nearest 50), else 1,500.
+    function draft_words(s, number)
+        for each c in s.chapters
+            if c.number = number then
+                w = _count(default(c.fields["target_words"], ""))
+                if w > 0 then
+                    return w
+                end if
+            end if
+        end for
+        total = _count(default(s.fields["target_words"], ""))
+        if total > 0 and count(s.plot) > 0 then
+            return max([50, round(total / count(s.plot) / 50) * 50])
+        end if
+        return 1500
+    end function
+
+    ' Assemble a packet and cut it back until it fits: the earliest
+    ' chapters go back to their summaries first, then the oldest exchanges
+    ' of the conversation. What was cut is listed in `cut`.
+    function _fit(kind, intro, sections, turns, question, budget)
+        cut = []
+        p = _assemble(kind, intro, sections, turns, question, budget)
+        while not p.fits
+            i = _last_optional(sections)
+            if is_unknown(i) then
+                break
+            end if
+            cut = append(cut, sections[i].part + " left out: the beats do not name it")
+            sections = remove(sections, i)
+            p = _assemble(kind, intro, sections, turns, question, budget)
+        end while
         while not p.fits
             i = _earliest_cuttable(sections)
             if is_unknown(i) then
@@ -42,19 +116,28 @@ library packet
             end if
             sections[i] = _as_summary(sections[i])
             cut = append(cut, sections[i].part + " cut back to its summary")
-            p = _assemble("chat", intro, sections, turns, question, budget)
+            p = _assemble(kind, intro, sections, turns, question, budget)
         end while
         dropped = 0
         while not p.fits and count(turns) > 0
             turns = _drop_first(_drop_first(turns))
             dropped = dropped + 1
-            p = _assemble("chat", intro, sections, turns, question, budget)
+            p = _assemble(kind, intro, sections, turns, question, budget)
         end while
         if dropped > 0 then
             cut = append(cut, ("the conversation's first exchange" if dropped = 1 else "the conversation's first " + string(dropped) + " exchanges") + " left out")
         end if
         p.cut = cut
         return p
+    end function
+
+    ' A whole number written as text, or 0.
+    function _count(v)
+        t = trim(string(v))
+        if t = "" or is_unknown(match(t, "^[0-9]+$")) then
+            return 0
+        end if
+        return number(t)
     end function
 
     ' The packet as the Packet tab shows it: everything, in the order sent.
@@ -103,10 +186,11 @@ library packet
             out = append(out, _fixed("plot.md", "whole", _text(s, "plot.md", unsaved)))
         end if
 
-        ' The people and places: those the chapter's beats name, or all of
-        ' them when no chapter is in view.
-        people = concat(s.characters, s.settings)
-        how = "whole"
+        ' The people and places, all of them. With a chapter in view, those
+        ' its beats name are kept; the rest are sent while there is room,
+        ' and are the first thing left out when there is not: a model that
+        ' is not told the observatory's name invents one.
+        named = []
         if focus != "" then
             beats = ""
             heading = story.plot_chapter(s, focus)
@@ -115,11 +199,20 @@ library packet
                     beats = beats + b.text + chr(10)
                 end for
             end if
-            people = story.named_in(s, beats)
-            how = "named in chapter " + focus + "'s beats"
+            for each p in story.named_in(s, beats)
+                named = append(named, p.path)
+            end for
         end if
-        for each p in people
-            out = append(out, _fixed(p.path, how, _text(s, p.path, unsaved)))
+        for each p in concat(s.characters, s.settings)
+            if focus = "" then
+                out = append(out, _fixed(p.path, "whole", _text(s, p.path, unsaved)))
+            else if contains(named, p.path) then
+                out = append(out, _fixed(p.path, "named in chapter " + focus + "'s beats", _text(s, p.path, unsaved)))
+            else
+                sec = _fixed(p.path, "whole; the beats do not name it", _text(s, p.path, unsaved))
+                sec.level = "optional"
+                out = append(out, sec)
+            end if
         end for
 
         ' The chapters, in number order. With one in view: it and the one
@@ -199,6 +292,16 @@ library packet
         return sec
     end function
 
+    ' The last person or place the beats do not name, if any.
+    function _last_optional(sections)
+        for i = count(sections) - 1 to 0 step -1
+            if sections[i].level = "optional" then
+                return i
+            end if
+        end for
+        return unknown
+    end function
+
     ' The first chapter still sent whole or by its ends, if any.
     function _earliest_cuttable(sections)
         for i = 0 to count(sections) - 1
@@ -235,7 +338,7 @@ library packet
         tokens = floor((chars + 3) / 4)
         return { kind: kind, system: system, messages: messages, parts: parts,
                  chars: chars, tokens: tokens, budget: budget,
-                 fits: tokens <= budget, cut: [] }
+                 fits: tokens <= budget, cut: [], reply: 0 }
     end function
 
     ' ------------------------------------------------------------ helpers

@@ -4,9 +4,11 @@
 ' scifi-writer -- build out a story from a plot the author designs.
 '
 ' The three-pane window (design §4) over a story folder: its parts in a
-' tree, a file edited in the memo and previewed, the checks; and, from
-' stage 3, the Chat tab talking to a model about the story while the Packet
-' tab shows exactly what each request sends.
+' tree, a file edited in the memo and previewed, the checks; the Chat tab
+' talking to a model about the story while the Packet tab shows exactly
+' what each request sends; a chapter drafted from its beats, its old text
+' kept, its summary written; and the Critique tab's pattern check and
+' measured traits.
 '
 ' A request never blocks the window: Ollama is reached over the
 ' asynchronous `http` module and Claude Code through `process.start`, read
@@ -16,8 +18,9 @@
 ' Test:  QT_QPA_PLATFORM=offscreen gbasic src/scifi_writer.bas --self-test
 ' Live:  QT_QPA_PLATFORM=offscreen gbasic src/scifi_writer.bas --live ollama
 '        (or claude-code): one real question about the demo story, through
-'        the same code the window uses; `make spikes` runs both. Add
-'        --stay, on a display, to keep the window up afterwards.
+'        the same code the window uses; `make spikes` runs both. With
+'        --draft it drafts chapter 2 instead. Add --stay, on a display, to
+'        keep the window up afterwards.
 '
 ' The window lives here rather than in a library, because a window declared
 ' in a library cannot be reached (docs/findings.md); so the program carries
@@ -34,6 +37,8 @@ load http
 load story from "story.bas"
 load packet from "packet.bas"
 load model from "model.bas"
+load measure from "measure.bas"
+load patterns from "patterns.bas"
 
 window writer( title: "scifi-writer", width: 1200, height: 760 )
 
@@ -48,6 +53,9 @@ window writer( title: "scifi-writer", width: 1200, height: 760 )
 
     menu "Chapter"
         item act_new_chapter( label: "Start this chapter's file", enabled: false )
+        separator()
+        item act_draft(   label: "Draft from its beats", shortcut: "Ctrl+D" )
+        item act_restore( label: "Bring back the previous version" )
     end menu
 
     menu "View"
@@ -109,7 +117,17 @@ window writer( title: "scifi-writer", width: 1200, height: 760 )
                     memo packet_text( label: "" )
                 end tab
                 tab "Critique"
-                    text critique_later( label: "Critique and revise arrive in stage 6." )
+                    text crit_head( label: "Choose a chapter to check its prose." )
+                    table matches to show match_rows
+                        field where( label: "Line" )
+                        field found( label: "Found" )
+                        field what(  label: "Pattern" )
+                    end table
+                    table measures to show measure_rows
+                        field measure( label: "Measure" )
+                        field value(   label: "Value" )
+                    end table
+                    text critique_later( label: "Critique items and revising arrive in stage 6." )
                 end tab
             end tabs
         end column
@@ -141,6 +159,18 @@ window writer( title: "scifi-writer", width: 1200, height: 760 )
 
     on act_new_chapter.pressed
         start_chapter()
+    end on
+
+    on act_draft.pressed
+        draft_chapter()
+    end on
+
+    on act_restore.pressed
+        restore_previous()
+    end on
+
+    on matches.chosen
+        go_to_match(writer.selected("matches"))
     end on
 
     on checks.chosen
@@ -287,6 +317,10 @@ function reread()
         shown = append(shown, { where: file_name(p.path) + (":" + string(p.line) if p.line > 0 else ""),
                                 what: p.what, path: p.path, line: p.line })
     end for
+    for each p in story_patterns().problems
+        shown = append(shown, { where: "patterns.md:" + string(p.line), what: p.what,
+                                path: "patterns.md", line: p.line })
+    end for
     replace_problems(shown)
     drew = writer.refresh("checks")
     writer.invoke("checks", "fit_columns")
@@ -376,11 +410,16 @@ function show_part(at)
         writer.write("prose", unsaved_text(row.path, g.disk))
         writer.set("prose", "read_only", false)
     end if
+    if g.draft.path != "" and row.path = g.draft.path then
+        writer.write("prose", draft_preview())
+        writer.set("prose", "read_only", true)
+    end if
     g.loading = false
     if g.previewing then
         writer.set("preview", "text", story.body(writer.read("prose")))
     end if
     update_marks()
+    analyse()
     return nothing
 end function
 
@@ -401,7 +440,7 @@ end function
 ' Hold the memo's text against the file it came from: kept in `g.unsaved`
 ' while it differs from the disk, dropped again when it matches.
 function keep_current()
-    if g.current = "" then
+    if g.current = "" or g.current = g.draft.path then
         return nothing
     end if
     text = writer.read("prose")
@@ -478,6 +517,7 @@ function save_current()
     writer.select("parts", at)
     tell("Saved " + g.current + ".")
     update_marks()
+    analyse()
     return nothing
 end function
 
@@ -595,6 +635,7 @@ end function
 ' What arrives is taken by `pump` (claude-code, mock) and `on_http` (ollama).
 function start_request(p)
     t = { busy: true, provider: g.cfg.provider, label: model.label(g.cfg),
+          kind: p.kind, packet: p,
           started: monotonic(), shown: -1, buf: "", text: "", failure: "",
           result: "", is_error: false, stderr: "", pieces: [],
           handle: unknown, child: unknown, id: -1 }
@@ -640,7 +681,7 @@ function pump()
             g.talk.pieces = _rest(g.talk.pieces)
             took = took + 1
         end while
-        show_chat()
+        progress()
         if count(g.talk.pieces) = 0 then
             finish_talk("")
             return nothing
@@ -653,7 +694,7 @@ function pump()
         g.talk.buf = got.rest
         if count(got.pieces) > 0 then
             g.talk.text = g.talk.text + join(got.pieces, "")
-            show_chat()
+            progress()
         end if
         if not is_unknown(got.result) then
             g.talk.result = got.result
@@ -688,7 +729,7 @@ function on_http(e)
         if got.error != "" then
             g.talk.failure = got.error
         end if
-        show_chat()
+        progress()
     else if e.kind = "done" then
         ' The last bytes can arrive with the completion, without a newline.
         got = model.ollama_take(g.talk.buf + http.read(e.handle).body + chr(10))
@@ -712,8 +753,6 @@ end function
 ' conversation, with a note saying how it ended.
 function finish_talk(note)
     g.talk.busy = false
-    g.chat = append(g.chat, { role: "assistant", content: g.talk.text,
-                              about: g.talk.label, note: note })
     if not is_unknown(g.talk.handle) then
         released = g.talk.handle.release()
     end if
@@ -722,13 +761,33 @@ function finish_talk(note)
     end if
     g.talk.handle = unknown
     g.talk.child = unknown
-    show_chat()
+    if g.talk.kind = "draft" then
+        finish_draft(note)
+    else if g.talk.kind = "summary" then
+        finish_summary(note)
+    else
+        g.chat = append(g.chat, { role: "assistant", content: g.talk.text,
+                                  about: g.talk.label, note: note })
+        show_chat()
+        if note = "" then
+            tell("Answered.")
+        else if note != "stopped" then
+            tell(note)
+        end if
+    end if
     busy_marks()
     packet_if_shown()
-    if note = "" then
-        tell("Answered.")
-    else if note != "stopped" then
-        tell(note)
+    return nothing
+end function
+
+' What has arrived so far, shown where it belongs.
+function progress()
+    if g.talk.kind = "chat" then
+        show_chat()
+    else if g.talk.kind = "draft" and g.current = g.draft.path then
+        g.loading = true
+        writer.write("prose", draft_preview())
+        g.loading = false
     end if
     return nothing
 end function
@@ -743,8 +802,10 @@ function stop_talk(why)
     if not is_unknown(g.talk.child) then
         st = process.stop(g.talk.child, { force_after: 2 })
     end if
+    ' A draft says for itself what stopping left behind.
+    chatting = g.talk.kind = "chat"
     finish_talk("stopped")
-    if why != "" then
+    if why != "" and chatting then
         tell(why)
     end if
     return nothing
@@ -786,7 +847,7 @@ function show_chat()
             end if
         end if
     end for
-    if g.talk.busy then
+    if g.talk.busy and g.talk.kind = "chat" then
         md = md + "**" + g.talk.label + "**:" + nl + nl + g.talk.text + " …" + nl
     end if
     g.chat_md = md
@@ -804,11 +865,17 @@ function busy_marks()
             return nothing
         end if
         g.talk.shown = secs
-        writer.set("model", "text", g.talk.label + " · answering, " + string(secs) + " s")
+        doing = "answering"
+        if g.talk.kind = "draft" then
+            doing = "drafting chapter " + g.draft.number
+        else if g.talk.kind = "summary" then
+            doing = "summarising chapter " + g.draft.number
+        end if
+        writer.set("model", "text", g.talk.label + " · " + doing + ", " + string(secs) + " s")
     else
         writer.set("model", "text", model.label(g.cfg) + " · idle")
     end if
-    for each part in ["send", "act_send", "use_ollama", "use_claude", "use_mock"]
+    for each part in ["send", "act_send", "use_ollama", "use_claude", "use_mock", "act_draft"]
         writer.set(part, "enabled", not busy)
     end for
     writer.set("stop_talk", "enabled", busy)
@@ -819,17 +886,268 @@ function busy_marks()
     return nothing
 end function
 
+' ---------------------------------------------------------------- drafting
+
+' Draft the chapter chosen in the tree from its beats (design §2.4). A
+' planned chapter gets its file first. The draft streams into the editor,
+' read-only; when it is in, the old text is kept under .history/, the file
+' is written with status drafted, and a second request writes its summary.
+function draft_chapter()
+    if g.talk.busy then
+        tell("A request is already running; Stop ends it.")
+        return nothing
+    end if
+    at = writer.selected("parts")
+    if g.folder = "" or is_unknown(at) or (rows[at].kind != "chapter" and rows[at].kind != "planned") or rows[at].number = "" then
+        tell("Choose a chapter in the tree to draft.")
+        return nothing
+    end if
+    number = rows[at].number
+    heading = story.plot_chapter(g.story, number)
+    if is_unknown(heading) or count(heading.beats) = 0 then
+        tell("Chapter " + number + " has no beats in plot.md to draft from.")
+        return nothing
+    end if
+    path = rows[at].path
+    if rows[at].kind = "planned" then
+        made = story.new_chapter(g.folder, number, heading.title, g.templates)
+        if not made.ok then
+            tell("Could not start the chapter: " + made.error)
+            return nothing
+        end if
+        reread()
+        path = made.path
+        writer.select("parts", row_of(path))
+    end if
+    if is_unsaved(path) then
+        tell("Save " + path + " first, or undo its edits: the draft replaces the file.")
+        return nothing
+    end if
+    old = read(join_path(g.folder, path))
+    had = story.words(old)
+    if had > 0 then
+        g.asking = true
+        sure = writer.confirm("Chapter " + number + " already has " + string(had) + " words. Draft it again from its beats? The text it has now is kept in .history and Chapter > Bring back the previous version restores it.")
+        g.asking = false
+        if not sure then
+            return nothing
+        end if
+    end if
+
+    words = packet.draft_words(g.story, number)
+    reply = max([g.cfg.reply_tokens, words * 2])
+    keep_current()
+    p = packet.draft(g.story, number, words, g.unsaved, model.context(g.cfg) - reply, reply)
+    if not p.fits then
+        show_packet(p)
+        tell("The draft's packet is too big for " + model.label(g.cfg) + ", even cut back: see the Packet tab.")
+        return nothing
+    end if
+    g.draft = { path: path, number: number, old: old, words: words, kept: "" }
+    failed = start_request(p)
+    if failed != "" then
+        g.draft.path = ""
+        tell(failed)
+        return nothing
+    end if
+    if g.current = path then
+        writer.set("prose", "read_only", true)
+        progress()
+    end if
+    busy_marks()
+    packet_if_shown()
+    tell("Drafting chapter " + number + " from its beats, about " + string(words) + " words.")
+    return nothing
+end function
+
+' The chapter as it will be: its front matter with the draft so far.
+function draft_preview()
+    return story.with_body(g.draft.old, g.talk.text, {})
+end function
+
+function finish_draft(note)
+    body = clean_draft(g.talk.text)
+    if note = "" and body = "" then
+        note = "the model sent no prose"
+    end if
+    if note != "" then
+        path = g.draft.path
+        g.draft.path = ""
+        reload_current(path)
+        tell(("Stopped" if note = "stopped" else "The draft failed: " + note) + "; chapter " + g.draft.number + " is as it was.")
+        return nothing
+    end if
+    g.draft.kept = story.keep(g.folder, g.draft.path, g.draft.old)
+    text = story.with_body(g.draft.old, body, { status: "drafted", words: string(story.words(body)) })
+    done = write({file}join_path(g.folder, g.draft.path), text)
+    g.talk.text = body
+    reply = 300
+    p = packet.summary(g.story, g.draft.path, g.draft.number, text, model.context(g.cfg) - reply, reply)
+    failed = start_request(p)
+    if failed != "" then
+        finish_summary(failed)
+        return nothing
+    end if
+    tell("Drafted chapter " + g.draft.number + "; writing its summary.")
+    return nothing
+end function
+
+function finish_summary(note)
+    path = g.draft.path
+    file = join_path(g.folder, path)
+    text = read(file)
+    summary = trim(replace(replace(g.talk.text, chr(13), ""), chr(10), " "))
+    while starts_with(summary, chr(34)) and ends_with(summary, chr(34)) and len(summary) > 1
+        summary = trim(mid(summary, 1, len(summary) - 2))
+    end while
+    if note = "" and summary != "" then
+        done = write({file}file, story.with_body(text, story.body(text), { summary: summary }))
+    end if
+    g.draft.path = ""
+    reread()
+    writer.select("parts", row_of(path))
+    reload_current(path)
+    said = "Drafted chapter " + g.draft.number + ": " + string(story.words(read(file))) + " words. The text it had is kept as " + g.draft.kept + "."
+    if note = "stopped" then
+        said = said + " The summary was stopped."
+    else if note != "" then
+        said = said + " The summary failed: " + note
+    end if
+    tell(said)
+    return nothing
+end function
+
+' A draft as the chapter's body: a heading or a code fence the model put
+' round it is taken off, since the file has its own title.
+function clean_draft(text)
+    lines = split(replace(trim(text), chr(13), ""), chr(10))
+    while count(lines) > 0 and (starts_with(trim(lines[0]), "#") or starts_with(trim(lines[0]), "```") or trim(lines[0]) = "")
+        lines = _rest(lines)
+    end while
+    while count(lines) > 0 and (starts_with(trim(lines[count(lines) - 1]), "```") or trim(lines[count(lines) - 1]) = "")
+        lines = remove(lines, count(lines) - 1)
+    end while
+    return trim(join(lines, chr(10)))
+end function
+
+' Show a file afresh from the disk, if it is the one in the editor.
+function reload_current(path)
+    if g.current != path then
+        return nothing
+    end if
+    g.loading = true
+    g.disk = read(join_path(g.folder, path))
+    writer.write("prose", g.disk)
+    writer.set("prose", "read_only", false)
+    g.loading = false
+    keep_current()
+    update_marks()
+    analyse()
+    return nothing
+end function
+
+' Put the newest kept version that differs from the editor's text back in
+' the editor, unsaved: Save keeps it, and the text it replaces is still on
+' disk until then.
+function restore_previous()
+    if g.current = "" or g.current = g.draft.path then
+        tell("Choose a file to bring back an earlier version of.")
+        return nothing
+    end if
+    now_text = writer.read("prose")
+    for each v in story.versions(g.folder, g.current)
+        text = read(join_path(g.folder, v))
+        if text != now_text then
+            writer.write("prose", text)
+            update_marks()
+            analyse()
+            tell("Brought back the version kept as " + v + "; Save keeps it.")
+            return nothing
+        end if
+    end for
+    tell("No earlier version of " + g.current + " is kept.")
+    return nothing
+end function
+
+' ---------------------------------------------------------------- critique
+
+' The story's patterns: its patterns.md, or the defaults when it has none.
+function story_patterns()
+    file = join_path(g.folder, "patterns.md")
+    if g.folder != "" and exists(file) then
+        return merge(patterns.read_patterns(read(file)), { source: "patterns.md" })
+    end if
+    got = patterns.read_patterns(read(join_path(g.templates, "patterns.md")))
+    return { patterns: got.patterns, problems: [], source: "the default patterns" }
+end function
+
+' The pattern check and the measured traits of the chapter in the editor,
+' in the Critique tab, with each match highlighted in the editor.
+function analyse()
+    while count(match_rows) > 0
+        remove(match_rows, count(match_rows) - 1)
+    end while
+    while count(measure_rows) > 0
+        remove(measure_rows, count(measure_rows) - 1)
+    end while
+    g.matches = []
+    if g.current = "" or not starts_with(g.current, "chapters/") or g.current = g.draft.path then
+        writer.write("crit_head", "Choose a chapter to check its prose.")
+        writer.highlight_text("prose", [])
+    else
+        text = writer.read("prose")
+        pats = story_patterns()
+        g.matches = patterns.check(pats.patterns, text)
+        for each f in g.matches
+            append(match_rows, { where: string(f.line), what: f.what, found: f.found })
+        end for
+        names = []
+        for each c in g.story.characters
+            names = append(names, c.name)
+        end for
+        for each r in measure.rows(measure.measures(text, names))
+            append(measure_rows, r)
+        end for
+        n = count(g.matches)
+        writer.write("crit_head", file_name(g.current) + ": " + ("no pattern matches" if n = 0 else string(n) + " pattern match" + ("" if n = 1 else "es")) + ", checked against " + pats.source + ".")
+        ranges = []
+        for each f in g.matches
+            ranges = append(ranges, { line: f.line, column: f.column, line2: f.line2, column2: f.column2 })
+        end for
+        writer.highlight_text("prose", ranges)
+    end if
+    drew = writer.refresh("matches")
+    drew = writer.refresh("measures")
+    writer.invoke("matches", "fit_columns")
+    writer.invoke("measures", "fit_columns")
+    return nothing
+end function
+
+' Choosing a match selects it in the editor.
+function go_to_match(at)
+    if is_unknown(at) or at >= count(g.matches) then
+        return nothing
+    end if
+    f = g.matches[at]
+    writer.select_text("prose", f.line, f.column, f.line2, f.column2)
+    return nothing
+end function
+
 ' ---------------------------------------------------------------- the packet
 
 function packet_if_shown()
     if g.folder != "" and writer.read("side", "index") = 2 then
-        show_packet()
+        if g.talk.busy and g.talk.kind != "chat" then
+            show_packet(g.talk.packet)
+        else
+            show_packet(chat_packet(writer.read("ask")))
+        end if
     end if
     return nothing
 end function
 
-function show_packet()
-    p = chat_packet(writer.read("ask"))
+' Show a packet: the next chat question's, or the request running now.
+function show_packet(p)
     g.packet = p
     shown = []
     for each part in p.parts
@@ -843,7 +1161,13 @@ function show_packet()
     end for
     drew = writer.refresh("packet_parts")
     writer.invoke("packet_parts", "fit_columns")
-    head = "Chat, to " + model.label(g.cfg) + ": " + packet.size_line(p) + "."
+    what = "Chat"
+    if p.kind = "draft" then
+        what = "Drafting chapter " + g.draft.number
+    else if p.kind = "summary" then
+        what = "Summarising chapter " + g.draft.number
+    end if
+    head = what + ", to " + model.label(g.cfg) + ": " + packet.size_line(p) + "."
     for each c in p.cut
         head = head + chr(10) + "Cut: " + c + "."
     end for
@@ -1038,6 +1362,75 @@ function self_test(here)
     print "turns:      " + string(count(g.chat)) + ", log [" + g.chat_md + "], says " + writer.read("msg")
     writer.set("side", "index", 0)
 
+    print "-- draft chapter 2 from its beats, with the mock"
+    g.cfg.mock_answers = join_path(here, "../tests/fixtures/mock")
+    writer.set("side", "index", 3)
+    writer.select("parts", row_of("chapters/02-nobody-believes-her.md"))
+    print "critique:   " + writer.read("crit_head") + " " + string(count(match_rows)) + " matches"
+    writer.invoke("act_draft", "press")
+    print "model:      " + writer.read("model")
+    print "says:       " + writer.read("msg")
+    print "read only:  " + string(writer.read("prose", "read_only")) + ", draft on " + string(writer.read("act_draft", "enabled"))
+    wait until find(writer.read("prose"), "Halvorsen's office") != nothing for 10 seconds
+    print "streaming:  into the memo, title " + writer.read("writer", "title") + ", disk untouched " + string(read(join_path(demo, "chapters/02-nobody-believes-her.md")) = g.draft.old)
+    writer.set("side", "index", 2)
+    wait until g.talk.kind = "summary" for 10 seconds
+    print "summary:    " + writer.read("model") + ", " + writer.read("msg")
+    print "packet:     " + writer.read("packet_head")
+    wait until g.draft.path = "" for 10 seconds
+    print "says:       " + masked(writer.read("msg"))
+    print "row:        " + rows[writer.selected("parts")].label
+    print "shows:      " + writer.read("file_label") + ", " + writer.read("words") + ", read only " + string(writer.read("prose", "read_only")) + ", title " + writer.read("writer", "title")
+    print "as on disk: " + string(writer.read("prose") = read(join_path(demo, "chapters/02-nobody-believes-her.md")))
+    f = g.story.chapters[1].fields
+    print "fields:     status " + f.status + ", words " + f.words
+    print "summary:    " + f.summary
+    print "body:       " + first_line(trim(story.body(writer.read("prose")))) + " ..."
+    print "kept:       " + string(count(story.versions(demo, "chapters/02-nobody-believes-her.md"))) + " version, holding the old text " + string(read(join_path(demo, story.versions(demo, "chapters/02-nobody-believes-her.md")[0])) = g.draft.old)
+    print "chat:       " + string(count(g.chat)) + " turns"
+    print "-- its critique"
+    print "head:       " + writer.read("crit_head")
+    for i = 0 to count(match_rows) - 1
+        print "  " + writer.cell("matches", i, "where") + "  " + writer.cell("matches", i, "what") + ": " + writer.cell("matches", i, "found")
+    end for
+    for i = 0 to count(measure_rows) - 1
+        print "  " + writer.cell("measures", i, "measure") + ": " + writer.cell("measures", i, "value")
+    end for
+    print "highlights: " + string(count(writer.highlights("prose")))
+    writer.select("matches", 1)
+    print "selected:   " + writer.selection("prose").text
+
+    print "-- bring back the previous version"
+    drafted = writer.read("prose")
+    writer.invoke("act_restore", "press")
+    print "says:       " + masked(writer.read("msg"))
+    print "shows:      " + writer.read("file_label") + ", " + writer.read("words") + ", old text " + string(writer.read("prose") = g.draft.old)
+    writer.write("prose", drafted)
+    print "undone:     " + writer.read("file_label")
+
+    print "-- drafting a chapter that has prose asks first"
+    writer.select("parts", row_of("chapters/01-the-signal.md"))
+    before = writer.read("prose")
+    g.answer = false
+    draft_chapter()
+    print "declined:   busy " + string(g.talk.busy) + ", unchanged " + string(writer.read("prose") = before)
+
+    print "-- stop a draft halfway"
+    writer.select("parts", row_of("chapters/03-the-answer.md"))
+    before = writer.read("prose")
+    writer.invoke("act_draft", "press")
+    wait until g.talk.text != "" for 10 seconds
+    writer.invoke("act_stop", "press")
+    print "says:       " + writer.read("msg")
+    print "as it was:  memo " + string(writer.read("prose") = before) + ", disk " + string(read(join_path(demo, "chapters/03-the-answer.md")) = before) + ", editable " + string(not writer.read("prose", "read_only")) + ", kept " + string(count(story.versions(demo, "chapters/03-the-answer.md")))
+
+    print "-- drafting needs a chapter"
+    writer.select("parts", row_of("plot.md"))
+    writer.invoke("act_draft", "press")
+    print "says:       " + writer.read("msg")
+    g.cfg.mock_answers = ""
+    writer.set("side", "index", 0)
+
     print "-- open a folder that is not a story"
     g.answer = work
     ask_open_story()
@@ -1082,7 +1475,7 @@ end function
 ' through the same functions the window uses. Not a golden: a model's
 ' answer differs every time. Returns the copy of the story, for the caller
 ' to remove.
-function live_test(here, provider)
+function live_test(here, provider, mode)
     work = string(temp_dir())
     demo = join_path(work, "the-signal")
     copy_tree(join_path(here, "../examples/stories/the-signal"), demo)
@@ -1091,9 +1484,28 @@ function live_test(here, provider)
     busy_marks()
     open_story(demo)
     writer.select("parts", row_of("chapters/02-nobody-believes-her.md"))
+    started = monotonic()
+    if mode = "--draft" then
+        writer.set("side", "index", 3)
+        draft_chapter()
+        print "drafting:   " + model.label(g.cfg) + ", " + packet.size_line(g.talk.packet)
+        wait until g.draft.path = "" for 900 seconds
+        print "took:       " + string(round(monotonic() - started, 1)) + " s"
+        print "status:     " + writer.read("model") + "; " + writer.read("msg")
+        print "summary:    " + default(story.read_story(demo).chapters[1].fields["summary"], "")
+        print "critique:   " + writer.read("crit_head")
+        for each f in g.matches
+            print "  " + string(f.line) + "  " + f.what + ": " + f.found
+        end for
+        for each r in measure_rows
+            print "  " + r.measure + ": " + r.value
+        end for
+        print "---"
+        print trim(story.body(writer.read("prose")))
+        return work
+    end if
     writer.set("side", "index", 1)
     writer.write("ask", "In two sentences: what does chapter 2 need to accomplish, given the plot?")
-    started = monotonic()
     send_chat()
     print "asked:      " + model.label(g.cfg) + ", " + packet.size_line(chat_packet(""))
     wait until not g.talk.busy for 600 seconds
@@ -1101,6 +1513,11 @@ function live_test(here, provider)
     print "status:     " + writer.read("model") + "; " + writer.read("msg")
     print_chat()
     return work
+end function
+
+' A message with the moment in a .history name masked, for the golden.
+function masked(text)
+    return replace(text, regex("[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}"), "<when>")
 end function
 
 function print_chat()
@@ -1204,11 +1621,14 @@ program main(args)
           settings: default(env("SCIFI_SETTINGS"), join_path(env("HOME"), ".config/scifi-writer/settings.md")),
           cfg: model.defaults(), chat: [], chat_md: "", packet: {}, testing: false, asking: false,
           talk: { busy: false, provider: "", label: "", started: 0, shown: -1,
-                  text: "", handle: unknown, child: unknown, id: -1 },
+                  text: "", handle: unknown, child: unknown, id: -1, kind: "chat" },
+          draft: { path: "", number: "", old: "", words: 0, kept: "" }, matches: [],
           tmp: string(temp_dir()) }
     rows = []
     problems = []
     packet_rows = []
+    match_rows = []
+    measure_rows = []
 
     if not ui.can_display() then
         print "scifi-writer needs a display (or QT_QPA_PLATFORM=offscreen)."
@@ -1248,9 +1668,9 @@ program main(args)
         return
     end if
     if count(args) > 1 and args[0] = "--live" then
-        work = live_test(here, args[1])
+        work = live_test(here, args[1], args[2] if count(args) > 2 else "")
         ' `--stay` leaves the window up to be looked at, until it is closed.
-        if count(args) > 2 and args[2] = "--stay" then
+        if contains(args, "--stay") then
             rc = ui.run()
         end if
         gone = remove_tree({dir}work)

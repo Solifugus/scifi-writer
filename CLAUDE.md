@@ -55,8 +55,13 @@ either way.
 - A dialog raised inside a handler stops the timers, so a self-test calls
   `ask_*` functions directly with a timer answering, never through
   `win.invoke` of a menu item. Errors go to the status bar, not a dialog.
-- `to`, `load`, `error` and `on` are reserved (`from` is not); `copy(a, b)`
-  copies a file. There is no `int`: `floor` (undocumented) truncates.
+- `to`, `load`, `error`, `on` and `new` are reserved (`from` is not);
+  `copy(a, b)` copies a file. There is no `int`: `floor` (undocumented)
+  truncates.
+- `unique(xs)` and `reverse(xs)` CHANGE `xs` as well as returning; `sort`
+  does not. Write `unique(sort(xs))`. `insert`/`remove` change it too.
+- A regex in a string literal doubles its backslashes: `"\\bdelve\\b"`.
+  `try regex(p)` then `if error` catches a pattern that does not compile.
 - Arrays join with `concat(a, b)`, never `+`; there are no `=>` lambdas.
 - `upper`/`lower` fold ASCII only, so name checks treat only A-Z as capitals.
 - The Claude Code child is started with `env: { ANTHROPIC_API_KEY: nothing }`;

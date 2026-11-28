@@ -525,7 +525,7 @@ library story
             return { ok: false, error: "templates/story.md: " + doc.error }
         end if
         done = write({file}join_path(folder, "story.md"), frontmatter.render(doc))
-        for each name in ["plot.md", "rules.md"]
+        for each name in ["plot.md", "rules.md", "patterns.md"]
             done = write({file}join_path(folder, name), read(join_path(templates, name)))
         end for
         return { ok: true, error: "" }
@@ -632,6 +632,60 @@ library story
         name = stamp + "-unsaved.md"
         done = write({file}join_path(dir, name), text)
         return join_path(join_path(".history", path), name)
+    end function
+
+    ' Keep a file's text before the AI replaces it (design §1.4):
+    ' .history/<path>/<stamp>-<n>.md, n counting from 1 within one second,
+    ' so the names sort in the order they were kept. Returns its relative
+    ' path.
+    function keep(folder, path, text)
+        stamp = replace(replace(string(now()), ":", ""), " ", "T")
+        dir = join_path(join_path(folder, ".history"), path)
+        made = make_dir(dir, { parents: true })
+        n = 1
+        name = stamp + "-1.md"
+        while exists(join_path(dir, name))
+            n = n + 1
+            name = stamp + "-" + string(n) + ".md"
+        end while
+        done = write({file}join_path(dir, name), text)
+        return join_path(join_path(".history", path), name)
+    end function
+
+    ' The versions kept for a file, newest first, as relative paths: those
+    ' kept before an AI change and those stashed unsaved.
+    function versions(folder, path)
+        dir = join_path(join_path(folder, ".history"), path)
+        if not exists(dir) then
+            return []
+        end if
+        names = []
+        for each f in files(dir, "*.md")
+            names = append(names, f.name)
+        end for
+        out = []
+        for each name in reverse(sort(names))
+            out = append(out, join_path(join_path(".history", path), name))
+        end for
+        return out
+    end function
+
+    ' A chapter's text with a new body and front matter fields set (each a
+    ' text value). The front matter keeps its order, spacing and comments.
+    function with_body(text, body, changes)
+        doc = frontmatter.parse(text)
+        if not doc.ok then
+            doc = frontmatter.parse("")
+        end if
+        for each k in keys(changes)
+            doc = frontmatter.set(doc, k, changes[k])
+        end for
+        if doc.has_front then
+            doc.body = chr(10) + trim(body) + chr(10)
+        else
+            doc.body = trim(body) + chr(10)
+        end if
+        return frontmatter.render(doc)
     end function
 
 end library

@@ -1,0 +1,115 @@
+== how long a draft should be
+  demo, 6000 words over 3 chapters: 2000
+  long, no target: 1500
+== the draft packet for chapter 2
+  size: 4,055 characters, about 1,014 tokens of 4,000, reply 4000
+  instructions · what the model is asked to be · 581
+  story.md · whole · 614
+  rules.md · 7 ticked rules · 384
+  plot.md · whole · 503
+  characters/ada.md · named in chapter 2's beats · 702
+  settings/observatory.md · whole; the beats do not name it · 446
+  chapters/01-the-signal.md · whole, the chapter before · 570
+  the question · as typed · 243
+  > Write chapter 2, “Nobody Believes Her”, in about 2,000 words. Its beats, in order:
+  > 
+  > - Ada shows the director, Halvorsen, who has the closure letter in his drawer.
+  > - Halvorsen calls it a feedback loop in her own equipment and tells her to stop.
+  invents nothing: true
+== a chapter with prose already is sent, to be replaced
+  size: 4,174 characters, about 1,044 tokens of 4,000, reply 4000
+  instructions · what the model is asked to be · 581
+  story.md · whole · 614
+  rules.md · 7 ticked rules · 384
+  plot.md · whole · 503
+  characters/ada.md · named in chapter 1's beats · 702
+  settings/observatory.md · whole; the beats do not name it · 446
+  chapters/01-the-signal.md · as it stands; the draft replaces it · 580
+  chapters/02-nobody-believes-her.md · nothing written yet · 91
+  the question · as typed · 259
+== the long story's chapter 5, squeezed
+  size: 1,841 characters, about 461 tokens of 600, cut back to fit, reply 3000
+  instructions · what the model is asked to be · 581
+  story.md · whole · 147
+  rules.md · 1 ticked rule · 73
+  plot.md · whole · 315
+  characters/wren.md · named in chapter 5's beats · 90
+  settings/tower.md · named in chapter 5's beats · 120
+  chapters/01-arrival.md · summary · 82
+  chapters/02-the-lamp.md · summary · 80
+  chapters/03-a-ship.md · first paragraph (it has no summary) · 151
+  chapters/04-the-keepers-log.md · summary · 74
+  the question · as typed · 110
+  cut: characters/tomas.md left out: the beats do not name it
+  cut: chapters/03-a-ship.md cut back to its summary
+  cut: chapters/04-the-keepers-log.md cut back to its summary
+== the summary packet
+  size: 1,260 characters, about 315 tokens of 4,000, reply 300
+  instructions · what the model is asked to be · 185
+  chapters/02-nobody-believes-her.md · whole, the chapter to summarise · 951
+  the question · as typed · 122
+  > Summarise chapter 2, “Nobody Believes Her”, in two or three sentences. Write only the summary, as plain prose on one line.
+  front matter left out: true
+== measures of the fixture draft
+  Words: 158
+  Sentence length: 6.3 words, spread 3.4
+  Paragraph length: 17.6 words, 9 paragraphs
+  Dialogue: 27.8% of words, 8 lines of 5.5 words
+  Opens with its subject: 72% of sentences (approx.)
+  Adverbs: 25.3 per 1,000 words: barely, finally, quietly, slowly
+  Tags other than said: muttered
+  Repeated words: none
+  Repeated phrases: none
+  sentences of one paragraph: ["She stopped.","“Why?” he asked…","Then nothing!","Done"]
+  tics: her heart pounding ×3, knew she had ×3, she knew she ×3
+  empty: 0 words, mean 0, dialogue 0
+== the default patterns
+  12 patterns, 0 problems
+  9 [x] "Not X but Y" turns · \b(wasn't|weren't|isn't|aren't|not)\b[^.;!?]{1,60}, but\b
+  10 [x] A shiver down the spine · shiver(s|ed)? (ran|went|ran down|crawled) (down|up)
+  11 [x] A breath held without knowing · breath (she|he|they|I|you) (didn't|did not) (know|realize)
+  12 [x] A testament to · \ba testament to\b
+  13 [x] A tapestry of anything · \btapestry\b
+  14 [x] Couldn't help but · \bcould(n't| not) help but\b
+  15 [x] Eyes widening · \beyes widen(ed|ing)?\b
+  16 [x] Something shifted · \bsomething (shifted|changed) (in|between)\b
+  17 [x] Delving · \bdelv(e|ed|es|ing)\b
+  18 [x] Barely above a whisper · \bbarely above a whisper\b
+  19 [x] The weight of it all · \bthe weight of (it all|the world|everything)\b
+  20 [x] A chapter that ends on a one-sentence paragraph · built in: one_line_ending
+== matches in the draft, as the editor shows it
+  18:5-30 "Not X but Y" turns: wasn't the equipment, but
+      same text: true
+  21:3-18 A shiver down the spine: shiver ran down
+      same text: true
+  21:62-74 Eyes widening: eyes widened
+      same text: true
+  27:1-18 Couldn't help but: couldn't help but
+      same text: true
+  34:1-20 A chapter that ends on a one-sentence paragraph: She would be there.
+      same text: true
+== patterns that do not read
+  1 on false · Broken · [(unclosed] ·  · model []
+  2 on false · A vague worry · [] ·  · model []
+  3 on false · Off · [x] ·  · model [mistral-nemo]
+  5 on true · Ends on a one-line paragraph · [] · one_line_ending · model []
+  problem line 1: the pattern for “Broken” does not compile: regex: missing closing parenthesis, at character 10 of the pattern
+  problem line 2: “A vague worry” has no pattern in `backticks` and is not a check this application knows
+  two sentences at the end: 0
+  one-line ending: 1, alone: 0, after a break: 0
+== keeping the previous text
+  3 versions, newest holds [three]
+  names: [".history/chapters/02-x.md/<when>-unsaved.md",".history/chapters/02-x.md/<when>-2.md",".history/chapters/02-x.md/<when>-1.md"]
+  none: []
+== a chapter given a new body
+  | ---
+  | chapter: 1
+  | title: The Signal
+  | status: drafted       # planned | drafted | revised | final
+  | summary: "Ada: it changed, \"again\"."
+  | words: 2
+  | ---
+  | 
+  | New prose.
+  | 
+  bare: [Other./]

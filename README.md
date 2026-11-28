@@ -14,7 +14,7 @@ without being shown to you first.
 - [docs/findings.md](docs/findings.md) — what building this in gBASIC cost,
   for improving gBASIC.
 
-Status: stage 3 of the design (§10) is done. The window opens a story folder
+Status: stage 4 of the design (§10) is done. The window opens a story folder
 or starts a new one from `templates/`, reads the whole story into records,
 and lists its parts in a tree: chapters come from the plot and the chapter
 files together, each with its status, and a chapter the plot names but no
@@ -34,7 +34,17 @@ size against the model's context window, and what was cut back to fit. The
 AI menu switches between Ollama (mistral-nemo by default), the Claude
 subscription through Claude Code, and a mock that needs neither. Settings
 live in `~/.config/scifi-writer/settings.md`; `templates/settings.md` lists
-them. Drafting is the next stage.
+them.
+
+Chapter > Draft from its beats (Ctrl+D) has the model write the chapter
+chosen in the tree, streaming into the editor; when it is in, the text the
+file had is kept under `.history/`, the file is marked drafted, and a second
+request writes its summary into the front matter for later chapters' packets.
+Chapter > Bring back the previous version undoes it. The Critique tab checks
+the chapter against `patterns.md` (the story's, or the defaults in
+`templates/`), highlighting each match in the editor, and shows its measured
+traits: sentence and paragraph length, dialogue share, adverbs, dialogue tags,
+repeated words and phrases. The style library is the next stage.
 
     make run                          start it
     make run STORY=examples/stories/the-signal
@@ -43,6 +53,8 @@ them. Drafting is the next stage.
     make spikes                       the live Ollama and Claude checks,
                                       including one real chat through the
                                       window's own code (--live)
+    make drafts                       chapter 2 of the demo drafted live by
+                                      each model, for comparing them
 
 ## License
 

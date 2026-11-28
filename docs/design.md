@@ -180,6 +180,7 @@ anything is sent.
 | `story.md`, `style.md`, `rules.md` (enabled rules) | whole, always |
 | `plot.md` | whole, always: the model must know where the story goes |
 | characters and settings named in the chapter's beats | whole |
+| the other characters and settings | whole, while there is room: the first thing left out |
 | the chapter being worked on, and its beats | whole |
 | the chapter before it | whole |
 | the chapter before that | its first and last few paragraphs |
@@ -192,8 +193,11 @@ first paragraph. For a short story every chapter usually fits whole, and the
 rules above change nothing.
 
 Before sending, the size is checked against the model's context window, and
-if it does not fit, the earliest whole chapters are cut back first. The packet
-says what was cut.
+if it does not fit, the characters and settings the beats do not name are
+left out first, then the earliest whole chapters are cut back to their
+summaries, then the oldest exchanges of a conversation. The packet says what
+was cut. (Unnamed settings are sent when they fit because a model that is not
+told the observatory's name invents one: measured in stage 4.)
 
 ## 5a. Style: traits, not imitation
 
@@ -250,11 +254,15 @@ description and a match:
 - [x] "Not X but Y" turns: `wasn't .{1,60}, but`
 - [x] A shiver down the spine: `shiver (ran|went) (down|up)`
 - [x] Three adjectives in a row
-- [x] A chapter that ends on a one-line paragraph
+- [x] A chapter that ends on a one-sentence paragraph
 ```
 
 Most are regular expressions; a few, like the last two, are small built-in
-checks named in words. Matches are highlighted in the editor and counted in
+checks named in words (so far only the one-sentence ending; a check the
+application does not know is reported in the Checks tab rather than ignored).
+Beside the patterns, the Critique tab shows the draft's measured traits,
+including its repeated three-word phrases ("her heart pounding ×4"), which
+catch a model's tics before any list names them. Matches are highlighted in the editor and counted in
 the Critique tab. Nothing is judged by a model: a model's habits are what is
 being caught, so a model is the wrong judge. The list grows whenever the
 author notices a new habit, and a pattern can be marked as one model's

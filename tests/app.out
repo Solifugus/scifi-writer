@@ -87,25 +87,27 @@ send on:    true, stop on false
   | 
   | **Mock**:
   | 
-  | This is the mock model, which answers without reading. You asked: “Does chapter 2 move too fast?” The packet held 9 parts, about 878 tokens: instructions, story.md, rules.md, plot.md, characters/ada.md, chapters/01-the-signal.md, chapters/02-nobody-believes-her.md, chapters/03-the-answer.md, the question.
+  | This is the mock model, which answers without reading. You asked: “Does chapter 2 move too fast?” The packet held 10 parts, about 990 tokens: instructions, story.md, rules.md, plot.md, characters/ada.md, settings/observatory.md, chapters/01-the-signal.md, chapters/02-nobody-believes-her.md, chapters/03-the-answer.md, the question.
 -- the packet for the next question
 tab:        Packet
-head:       Chat, to Mock: 3,831 characters, about 958 tokens of 7,168.
+head:       Chat, to Mock: 4,305 characters, about 1,077 tokens of 7,168.
   instructions · what the model is asked to be · 361
   story.md · whole · 633
   rules.md · 7 ticked rules · 384
   plot.md · whole · 503
   characters/ada.md · named in chapter 2's beats · 702
+  settings/observatory.md · whole; the beats do not name it · 446
   chapters/01-the-signal.md · whole, the chapter before · 603
   chapters/02-nobody-believes-her.md · whole, the chapter in view · 200
   chapters/03-the-answer.md · nothing written yet · 82
-  the conversation · 2 earlier messages · 335
+  the conversation · 2 earlier messages · 361
   the question · as typed · 14
   ===== system =====
   ----- story.md (whole) -----
   ----- rules.md (7 ticked rules) -----
   ----- plot.md (whole) -----
   ----- characters/ada.md (named in chapter 2's beats) -----
+  ----- settings/observatory.md (whole; the beats do not name it) -----
   ----- chapters/01-the-signal.md (whole, the chapter before) -----
   ----- chapters/02-nobody-believes-her.md (whole, the chapter in view) -----
   ----- chapters/03-the-answer.md (nothing written yet) -----
@@ -113,18 +115,19 @@ head:       Chat, to Mock: 3,831 characters, about 958 tokens of 7,168.
   ===== assistant =====
   ===== user =====
 text:       read only true, ends with the question true
-chapter 1:  Chat, to Mock: 3,714 characters, about 929 tokens of 7,168.
-chapter 3:  Chat, to Mock: 3,901 characters, about 976 tokens of 7,168.
-typed:      Chat, to Mock: 3,910 characters, about 978 tokens of 7,168.
+chapter 1:  Chat, to Mock: 4,188 characters, about 1,047 tokens of 7,168.
+chapter 3:  Chat, to Mock: 4,375 characters, about 1,094 tokens of 7,168.
+typed:      Chat, to Mock: 4,384 characters, about 1,096 tokens of 7,168.
 -- the second question carries the first exchange
 turns:      4
-packet:     Chat, to Mock: 4,229 characters, about 1,058 tokens of 7,168.
-last:       This is the mock model, which answers without reading. You asked: “And chapter 3? Tell me.” The packet held 10 parts, about 978 tokens: instructions, story.md, rules.md, plot.md, characters/ada.md, chapters/01-the-signal.md, chapters/02-nobody-believes-her.md, chapters/03-the-answer.md, the conversation, the question.
+packet:     Chat, to Mock: 4,729 characters, about 1,183 tokens of 7,168.
+last:       This is the mock model, which answers without reading. You asked: “And chapter 3? Tell me.” The packet held 11 parts, about 1096 tokens: instructions, story.md, rules.md, plot.md, characters/ada.md, settings/observatory.md, chapters/01-the-signal.md, chapters/02-nobody-believes-her.md, chapters/03-the-answer.md, the conversation, the question.
 -- stop an answer halfway
 model:      Mock · idle, says Stopped.
 kept:       stopped, partial true
 -- a packet too big for the model
 packet:     Chat, to Mock: 3,023 characters, about 756 tokens of 300: too big to send, even cut back.
+Cut: settings/observatory.md left out: the beats do not name it.
 Cut: chapters/01-the-signal.md cut back to its summary.
 Cut: chapters/02-nobody-believes-her.md cut back to its summary.
 Cut: the conversation's first 3 exchanges left out.
@@ -132,11 +135,57 @@ says:       The packet is too big for Mock, even cut back: see the Packet tab.
 busy:       false, turns 6
 -- choose a model
 model:      Claude Code · idle, checked ["use_claude"]
-packet:     Chat, to Claude Code: 4,274 characters, about 1,069 tokens of 198,976.
+packet:     Chat, to Claude Code: 4,774 characters, about 1,194 tokens of 198,976.
 model:      Ollama · mistral-nemo · idle, checked ["use_ollama"]
 model:      Mock · idle, checked ["use_mock"]
 -- a new conversation
 turns:      0, log [], says A new conversation.
+-- draft chapter 2 from its beats, with the mock
+critique:   02-nobody-believes-her.md: no pattern matches, checked against the default patterns. 0 matches
+model:      Mock · drafting chapter 2, 0 s
+says:       Drafting chapter 2 from its beats, about 2000 words.
+read only:  true, draft on false
+streaming:  into the memo, title scifi-writer — The Signal, disk untouched true
+summary:    Mock · summarising chapter 2, 0 s, Drafted chapter 2; writing its summary.
+packet:     Summarising chapter 2, to Mock: 1,260 characters, about 315 tokens of 7,892.
+says:       Drafted chapter 2: 155 words. The text it had is kept as .history/chapters/02-nobody-believes-her.md/<when>-1.md.
+row:        2 Nobody Believes Her · drafted
+shows:      chapters/02-nobody-believes-her.md, 155 words, read only false, title scifi-writer — The Signal
+as on disk: true
+fields:     status drafted, words 155
+summary:    Ada shows Halvorsen the changed pulse; he calls it feedback from her own equipment and orders her to stop logging it, and she glimpses the closure letter in his drawer.
+body:       Halvorsen's office smelled of instant coffee and printer toner. Ada set the ...
+kept:       1 version, holding the old text true
+chat:       0 turns
+-- its critique
+head:       02-nobody-believes-her.md: 5 pattern matches, checked against the default patterns.
+  18  "Not X but Y" turns: wasn't the equipment, but
+  21  A shiver down the spine: shiver ran down
+  21  Eyes widening: eyes widened
+  27  Couldn't help but: couldn't help but
+  34  A chapter that ends on a one-sentence paragraph: She would be there.
+  Words: 158
+  Sentence length: 6.3 words, spread 3.4
+  Paragraph length: 17.6 words, 9 paragraphs
+  Dialogue: 27.8% of words, 8 lines of 5.5 words
+  Opens with its subject: 72% of sentences (approx.)
+  Adverbs: 25.3 per 1,000 words: barely, finally, quietly, slowly
+  Tags other than said: muttered
+  Repeated words: none
+  Repeated phrases: none
+highlights: 5
+selected:   shiver ran down
+-- bring back the previous version
+says:       Brought back the version kept as .history/chapters/02-nobody-believes-her.md/<when>-1.md; Save keeps it.
+shows:      chapters/02-nobody-believes-her.md •, 0 words, old text true
+undone:     chapters/02-nobody-believes-her.md
+-- drafting a chapter that has prose asks first
+declined:   busy false, unchanged true
+-- stop a draft halfway
+says:       Stopped; chapter 3 is as it was.
+as it was:  memo true, disk true, editable true, kept 0
+-- drafting needs a chapter
+says:       Choose a chapter in the tree to draft.
 -- open a folder that is not a story
 says:       There is no story.md in <work>.
 title:      scifi-writer — The Signal
@@ -150,6 +199,7 @@ says:       Unsaved text from the last story was kept in its .history folder.
   Story
   Plot
   Rules
+  Patterns
   Characters
   Settings
   Chapters
@@ -159,6 +209,7 @@ stashed:    1 [".history/story.md/<when>-unsaved.md"]
   chapters/
   characters/
   notes/
+  patterns.md
   plot.md
   rules.md
   settings/

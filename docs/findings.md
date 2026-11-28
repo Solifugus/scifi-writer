@@ -290,3 +290,36 @@ this repository never edits it. Design context: [design.md](design.md) §9.
   of streaming (mock provider, pump timer, Stop halfway) take a dozen lines.
   Worth a recipe in the ui cookbook: it is not mentioned there.
 - **Workaround:** none needed.
+
+## 2026-11-28 — CC — while: counting repeated words and phrases (stage 4)
+- **Type:** bug (or an undocumented surprise)
+- **Severity:** high
+- **What:** `unique(xs)` and `reverse(xs)` change the array they are given,
+  as well as returning the result, when `xs` is a variable in the caller's
+  frame:
+  ```basic
+  items = ["a", "a", "b"]
+  u = unique(items)      ' items is now ["a", "b"]
+  r = reverse(items)     ' items is now ["b", "a"]
+  ```
+  `sort(xs)` does not. A word-frequency count written the obvious way,
+  `for each w in unique(words)` then counting `w` in `words`, counts every
+  word once, silently: the "repeated words" measure reported "none" on every
+  draft until a phrase test with known repeats caught it. Nothing in
+  `gbasic --doc unique` (`reverse(array) / unique(array) / sort(array
+  [, options])`, one line for all three) says two of the three mutate. With
+  `insert`/`remove` (which do, by design), the rule an agent has to learn is
+  per-function, and the language's own rule (a function gets a copy) points
+  the other way.
+- **Workaround:** `unique(sort(words))`: the temporary from `sort` is what
+  gets changed.
+
+## 2026-11-28 — CC — while: writing stage 4
+- **Type:** agent-stumble
+- **Severity:** low
+- **What:** `new` is reserved too ("'new' is a reserved word"), joining `to`,
+  `load`, `error` and `on`. And regular expressions in string literals need
+  `\\s`, `\\b`, `\\x{80}`: a single backslash before a letter is kept but
+  warned about by `--check` (GB_DIAG_STRING_LITERAL), which is how I found
+  out; the warning text says exactly what to write.
+- **Workaround:** renamed; doubled the backslashes.

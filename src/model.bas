@@ -105,7 +105,7 @@ library model
         end for
         body = json_encode({ model: cfg.ollama_model, stream: true, messages: messages,
                              options: { num_ctx: cfg.ollama_context,
-                                        num_predict: cfg.reply_tokens } })
+                                        num_predict: (p.reply if p.reply > 0 else cfg.reply_tokens) } })
         return { url: _trim_slash(cfg.ollama_url) + "/api/chat", method: "POST",
                  headers: { "Content-Type": "application/json" },
                  body: body, timeout: 900 }
