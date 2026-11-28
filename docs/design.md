@@ -195,8 +195,8 @@ says what was cut.
 ## 6. The model
 
 - **Providers.** Three, chosen in `~/.config/scifi-writer/settings.md`:
-  - **`ollama`** (the default): the local RTX 3070 box, through its
-    OpenAI-compatible endpoint. Free, private, weaker prose.
+  - **`ollama`** (the default, with `mistral-nemo`): the local RTX 3070 box,
+    through its OpenAI-compatible endpoint. Free and private.
   - **`claude-code`**: the author's Claude subscription, through the
     installed Claude Code CLI run headless (`claude -p`). No API credit
     needed; requests count against the subscription's usage limits.
