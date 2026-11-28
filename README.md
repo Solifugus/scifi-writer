@@ -1,0 +1,16 @@
+# scifi-writer
+
+A desktop application, written in gBASIC, for building out one-off stories
+whose plot you design. You write the beats; the AI drafts each chapter from
+them, critiques it, and revises it on request; you edit until it is yours;
+then it compiles into a manuscript, a PDF and an EPUB.
+
+Stories are folders of Markdown files, kept outside this repository. The
+model is local Ollama by default, or Claude when `ANTHROPIC_API_KEY` is set,
+and nothing is sent to either without being shown to you first.
+
+- [docs/design.md](docs/design.md) — the design. Read it first.
+- [docs/findings.md](docs/findings.md) — what building this in gBASIC cost,
+  for improving gBASIC.
+
+Status: designed; nothing built yet.

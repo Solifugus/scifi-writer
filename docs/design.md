@@ -1,0 +1,326 @@
+# scifi-writer — design
+
+A desktop application, written in gBASIC, for building out one-off stories
+whose plot the author designs. The author decides what happens; the AI turns
+each part of the plot into prose, critiques it, and revises it on request; the
+author edits until the words are theirs. When the story is done, it compiles
+into a manuscript and a book.
+
+It is also a gBASIC showcase: a real desktop application on the `ui` module,
+written to find out what gBASIC lacks. What it lacks is a finding, not a
+failure (§9).
+
+---
+
+## 1. Principles
+
+1. **The plot is the author's.** The AI never invents a beat. It expands the
+   beats it is given and may suggest others, which the author adds or ignores.
+2. **Nothing reaches the model unseen.** Every request is shown as the exact
+   packet that will be sent, with its size, before it is sent.
+3. **Files are the truth.** A story is a folder of Markdown files with
+   frontmatter, readable and editable in any text editor and kept under git if
+   the author likes. The application holds no state a file does not.
+4. **Every AI change can be undone.** Before the AI replaces any text, the old
+   text is kept.
+5. **Light for a short story, able for a novel.** A short story is a premise
+   and a handful of beats; nothing else is required. Characters, setting and
+   rules are added when the story needs them.
+6. **Skeleton first.** Each stage is a working program, thin everywhere,
+   before any part of it is thick ([§10](#10-stages)).
+
+## 2. The workflow
+
+```
+premise ──▶ plot (beats) ──▶ build-out ──▶ critique ──▶ revise ──▶ compile
+               ▲  characters, setting, rules: added as needed  │
+               └────────────────── edit anywhere ──────────────┘
+```
+
+1. **Premise.** A paragraph: the what-if, the genre, the intended length.
+2. **Plot.** The author writes the beats, in order, grouped into chapters. A
+   beat is a sentence or a paragraph: what happens, and to whom. The author may
+   talk the plot over with the AI in the chat panel, but only the author writes
+   to `plot.md`.
+3. **Cast, setting, rules.** Character files, setting files and the story's
+   writing rules, each optional, each added when a beat needs it.
+4. **Build-out.** The author picks a chapter; the AI drafts its prose from its
+   beats and everything the packet holds (§5). The draft lands in the chapter
+   file, marked as a draft, for the author to edit.
+5. **Critique.** On request, the AI critiques a chapter against the rules, the
+   characters and the plot: pacing, voice, consistency, whether each beat
+   happened. Each point is a separate item.
+6. **Revise.** The author ticks the critique items to act on and the AI
+   revises the chapter with them. The author compares the two versions and
+   keeps, edits, or discards the revision.
+7. **Compile.** The chapters, in plot order, become a manuscript and a book
+   (§7).
+
+Steps 4 to 6 repeat per chapter in any order. The chat panel is available
+throughout, for talking about the story without changing a file.
+
+## 3. A story on disk
+
+Stories live outside this repository, in a stories folder the author chooses
+(default `~/stories/`). One folder per story:
+
+```
+<story>/
+	story.md                  premise and settings for this story
+	plot.md                   the author's plot: chapters and beats
+	style.md                  voice, tense, point of view (optional)
+	rules.md                  writing rules (optional; defaults offered)
+	characters/<name>.md      (optional)
+	settings/<name>.md        places, technology, history (optional)
+	chapters/<nn>-<slug>.md   the prose, one file per chapter
+	notes/                    anything else; never sent unless asked
+	.history/                 previous versions, kept before every AI change
+	build/                    compiled output
+```
+
+**`story.md`** frontmatter: `title`, `author`, `genre`, `length` (`short` |
+`novella` | `novel`), `target_words`, `pov`, `tense`, `status`. Its body is
+the premise.
+
+**`plot.md`** has no frontmatter. Each chapter is a `##` heading and each beat a
+list item under it, so the author can write it as an outline:
+
+```markdown
+## 1. The Signal
+- Ada hears the repeating pulse during her night shift and logs it as noise.
+- The pulse answers her when she taps the console.
+
+## 2. Nobody Believes Her
+- ...
+```
+
+A chapter heading's number ties it to `chapters/<nn>-*.md`. Moving a chapter
+in `plot.md` renumbers its file; the application offers the rename and does it
+only when the author agrees.
+
+**`chapters/<nn>-<slug>.md`** frontmatter: `chapter`, `title`, `status`
+(`planned` | `drafted` | `revised` | `final`), `summary` (a few sentences, used
+to keep long books inside the model's context, §5), `words`. The body is the
+prose.
+
+**`characters/*.md`** and **`settings/*.md`** follow Whatif's templates
+(`~/development/whatif/templates/`) where the fields apply — name, role,
+internal struggle, initial misbelief, intended arc, voice, relationships — so
+that one story core can read both projects' files (§8). Fields a story does
+not use stay empty.
+
+**`rules.md`** is a list, one rule per item, each with an on/off box:
+
+```markdown
+- [x] Show, don't tell: emotion through action and dialogue.
+- [x] Keep one point of view per scene.
+- [ ] Roughly 30% narration, 70% dialogue.
+```
+
+A new story is offered the defaults from the earlier scifi-writer (show don't
+tell, avoid clichés, realistic implications, consistent POV, dialogue balance).
+
+**Frontmatter** is a subset of YAML: `key: value`, lists in `[a, b]` or `- a`
+form, one level of nesting, `#` comments. gBASIC has no YAML reader, so the
+story core carries a parser for exactly this subset and refuses anything
+outside it by line number, rather than guessing (§9).
+
+**`.history/`** holds `<file>/<timestamp>.md`, one per AI change, written
+before the change. Nothing in it is ever sent to a model.
+
+## 4. The window
+
+One window, three panes, on the `ui` module:
+
+```
+┌ scifi-writer — The Signal ───────────────────────────────────────────────┐
+│ File  Story  Chapter  AI  View                                            │
+├───────────────┬──────────────────────────────────┬────────────────────────┤
+│ Story         │ chapters/01-the-signal.md        │ [Chat] [Packet] [Critique]
+│ Plot          │ ──────────────────────────────── │                        │
+│ Style · Rules │ The pulse came at 3:12, the way  │ You: does chapter 2    │
+│ Characters    │ it always did...                 │ move too fast?         │
+│   Ada         │                                  │                        │
+│ Settings      │                                  │ AI: The first two      │
+│ Chapters      │                                  │ beats share a scene... │
+│ ▸ 1 drafted   │                                  │                        │
+│   2 planned   │                                  │ ┌────────────────────┐ │
+│   3 planned   │                                  │ │                    │ │
+│               │ [Edit] [Preview]   1,842 words   │ └──────────── [Send] ┘ │
+├───────────────┴──────────────────────────────────┴────────────────────────┤
+│ Ollama · llama3.1:8b · idle                                ~/stories/signal │
+└───────────────────────────────────────────────────────────────────────────┘
+```
+
+- **Left:** the story's parts, with each chapter's status.
+- **Middle:** the selected file in a `memo`, with a `markdown` preview beside
+  or in place of it. Prose is Markdown; `memo` is plain text, and that is the
+  intent: emphasis is `*italic*`, scene breaks are a line holding `* * *`.
+- **Right:** tabs. *Chat* talks about the story. *Packet* shows exactly what
+  the next request will send and its size, for every kind of request.
+  *Critique* lists a chapter's critique items with a box each, and the Revise
+  button.
+- **Bottom:** the model in use and whether a request is running.
+
+The window stays responsive while the model works (§6). Saving is explicit
+(Ctrl+S) with a modified marker, plus a timed save of unsaved edits to
+`.history/` so a crash loses nothing.
+
+## 5. What the model is sent
+
+The packet is assembled by one function per kind of request — chat, draft,
+critique, revise, summarize — and the Packet tab shows its output before
+anything is sent.
+
+| Part | Sent |
+|---|---|
+| `story.md`, `style.md`, `rules.md` (enabled rules) | whole, always |
+| `plot.md` | whole, always: the model must know where the story goes |
+| characters and settings named in the chapter's beats | whole |
+| the chapter being worked on, and its beats | whole |
+| the chapter before it | whole |
+| the chapter before that | its first and last few paragraphs |
+| every earlier chapter | its `summary` |
+| `notes/` | only what the author attaches by hand |
+
+A chapter's `summary` is written by the AI when the chapter is drafted or
+revised and is the author's to edit; a chapter without one is sent as its
+first paragraph. For a short story every chapter usually fits whole, and the
+rules above change nothing.
+
+Before sending, the size is checked against the model's context window, and
+if it does not fit, the earliest whole chapters are cut back first. The packet
+says what was cut.
+
+## 6. The model
+
+- **Providers:** Ollama by default (the local RTX 3070 box, an
+  OpenAI-compatible endpoint), Claude when an `ANTHROPIC_API_KEY` is present.
+  Provider, base URL and model are settings in
+  `~/.config/scifi-writer/settings.md`. Keys come from the environment only and
+  are never written anywhere.
+- **Not blocking the window.** `stdlib/llm.bas` calls `webclient`, which
+  blocks, and under `ui.run()` a blocked call freezes the window. So a request
+  is built and read with the pure parts of the wire format, and sent over the
+  asynchronous `http` module, with a watcher taking the answer and updating
+  the window. This is the arrangement gProperties uses (its `llmwire.bas`),
+  and copying it a second time is itself a finding (§9).
+- **No streaming.** `webclient` and `http` give a whole answer, so a draft
+  appears when it is complete; the status line shows that a request is
+  running and for how long. Streaming is a finding, not a workaround.
+- **One request at a time**, cancellable from the status line.
+- **Tests never touch the network.** A `mock` provider answers from fixture
+  files, as `llm.offline` and gProperties' mock provider do.
+
+## 7. Compiling
+
+`Story → Compile` writes into `build/`:
+
+- **`manuscript.md`** — title, then the chapters in plot order. The record,
+  unchanged: compiling never edits prose.
+- **`book.pdf`** — through `gpdf`: a 6×9 inch page, an embedded serif font,
+  chapter openings, page numbers. KDP-grade typesetting — mirrored margins,
+  running heads, hyphenation, justification — is not in `gpdf` yet, so the
+  first PDF is a readable draft, and each missing piece is a finding.
+- **`book.epub`** — written with the `zip` module (an EPUB is a ZIP of XHTML
+  with a fixed first member), checked with `epubcheck` when it is installed.
+
+DOCX is not planned; there is no writer for it in gBASIC.
+
+## 8. The story core, shared with Hello Earth
+
+Whatif (perhaps to be renamed Hello Earth), to be ported to gBASIC later, works on the
+same kinds of files: characters, settings, events, and prose built from an
+author's plan by a model that is shown everything first. The parts both need
+become one library, kept in this repository until the port begins, then moved
+to where both can load it:
+
+- the frontmatter parser and the readers for each kind of file,
+- packet assembly, including thinning older text,
+- the model wire format and asynchronous sending,
+- critique and revise,
+- the book compiler.
+
+What stays in scifi-writer is the window and the plot-first workflow. What
+stays in Hello Earth is transmissions, reader replies, spoiler gating and the
+web server. Whatif's timeline checking (`world_tick`) belongs in the core and
+is optional here.
+
+## 9. Findings
+
+`docs/findings.md` is this project's log of everything gBASIC made harder
+than it should have been, kept as the work happens, in the entry shape of
+`~/development/gbasic/DOGFOOD.md`. Two kinds of entry, equally wanted:
+
+1. **Platform:** a bug, a missing feature, a documentation gap, a surprise.
+2. **Agent stumbles:** where an AI agent writing this code wrote the wrong
+   idiom, believed a document that was wrong, or asked `gbasic --doc`
+   something it could not answer. These are how gBASIC becomes easier for AI
+   programmers, and they are recorded plainly, including the embarrassing
+   ones.
+
+This repository never edits `~/development/gbasic`. Findings reach gBASIC
+through that repository's own process.
+
+Expected before any code is written:
+
+- `llm.bas` has no asynchronous form, and no pure split of request-building
+  from sending; gProperties had to copy the wire format to get one.
+- No token streaming in `webclient` or `http`.
+- No YAML reader, so no frontmatter reader.
+- `gpdf` cannot yet lay out a printed book.
+- No EPUB or DOCX writer.
+- `ui` has one window; editors for characters and settings are panes, not
+  windows.
+
+## 10. Stages
+
+Each stage ends with a program that runs and `make test` passing. Tests drive
+the window offscreen (`QT_QPA_PLATFORM=offscreen`) with `ui.invoke`, as the
+`ui` cookbook does, and the model through the mock provider.
+
+0. **Spikes.** Three small programs that answer the risky questions: a `ui`
+   window opened and driven offscreen in a test; an asynchronous `http` call
+   to Ollama answered while `ui.run()` holds the thread, with the window still
+   repainting; the frontmatter subset read and written back unchanged. Start
+   `docs/findings.md`.
+1. **Skeleton.** The window with its three panes. New and open a story
+   folder, list its parts, edit a file in the `memo`, preview it, save it. No
+   model.
+2. **The story.** Read every kind of file into records; chapter status in the
+   tree; checks for what is missing (a chapter with no beats, a chapter file
+   no heading names, a beat naming an unknown character).
+3. **Talking.** The chat tab and the Packet tab, over the asynchronous model
+   path, mock and Ollama.
+4. **Build-out.** Draft a chapter from its beats; keep the previous text;
+   write its summary.
+5. **Critique and revise.** Critique items with boxes; revise with the ticked
+   ones; compare and keep or discard.
+6. **Compile.** Manuscript, PDF, EPUB.
+7. **The core.** Move the shared parts into their library when the Hello Earth
+   port begins.
+
+## 11. Repository layout
+
+```
+README.md
+Makefile                  make run, make test
+docs/design.md            this document
+docs/findings.md          the gBASIC findings log
+src/scifi_writer.bas      the program and its window
+src/*.bas                 libraries, all in this one directory
+templates/                a blank file for every kind of story file
+tests/                    test programs, fixtures, mock model answers
+examples/stories/         a small demo story the tests use
+```
+
+Every library lives in `src/`, so every load names it by the same path. gBASIC
+treats one file loaded by two spellings of its path as two libraries.
+
+## 12. Open questions
+
+- Import a project from the Python scifi-writer
+  (`~/development/scifi-writer-python`, its `.scifi` JSON files)? Its demo
+  project would make a useful test, but nothing depends on it.
+- Should a story folder be made a git repository when it is created, giving
+  history for free in place of `.history/`?
