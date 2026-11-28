@@ -14,3 +14,8 @@ and nothing is sent to either without being shown to you first.
   for improving gBASIC.
 
 Status: designed; nothing built yet.
+
+## License
+
+Copyright 2026 Matthew C. Tedder. Licensed under the GNU General Public
+License, version 2 only (SPDX: `GPL-2.0-only`). See [LICENSE](LICENSE).
