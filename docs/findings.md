@@ -195,3 +195,29 @@ this repository never edits it. Design context: [design.md](design.md) §9.
   timing. `win.grab(file)` (QWidget::grab, which works offscreen) would let
   a self-test or an agent look at what it built.
 - **Workaround:** `spectacle -b -n -a -o shot.png` while the program runs.
+
+## 2026-11-28 — CC — while: checking plot beats for unknown names
+- **Type:** missing-feature
+- **Severity:** low
+- **What:** `upper` and `lower` fold ASCII only (documented: "ASCII case
+  folding"), so `lower("É")` is `"É"` and there is no way to ask whether a
+  character is an upper-case letter outside A-Z. Fiction is full of names
+  like Émile, Øyvind, Łucja; a check for "a capitalised word that is no known
+  character" misses every one of them. A Unicode-aware `is_upper`/`is_letter`
+  (or folding) would close it.
+- **Workaround:** the check treats only A-Z as capitals and says so.
+
+## 2026-11-28 — CC — while: writing stage 2 (the story read into records)
+- **Type:** agent-stumble
+- **Severity:** low
+- **What:** three habits from other languages in one sitting, each caught
+  with a clear message: a library function named `load` (reserved: "'load'
+  is a reserved word and cannot be used as a name"); `a + b` to join two
+  arrays (runtime: "'+' expected number but got array"; the word is
+  `concat(a, b)`); and `filter(xs, r => r.on)` (parse error at `>`: there is
+  no arrow lambda). The `+` one surfaces only at run time, on the first call
+  that reaches it; `--check` passed the file. Also called `compare(a, b)`
+  for strings expecting -1/0/1; gBASIC's `compare` takes an operator
+  (`compare(a, "<", b)`), and plain `<` already orders text.
+- **Workaround:** `concat`, a loop, plain `<`. RULES.md or UNLEARN could
+  list `concat` beside "no `+` on arrays".

@@ -80,8 +80,10 @@ Stories live outside this repository, in a stories folder the author chooses
 ```
 
 **`story.md`** frontmatter: `title`, `author`, `genre`, `length` (`short` |
-`novella` | `novel`), `target_words`, `pov`, `tense`, `status`. Its body is
-the premise.
+`novella` | `novel`), `target_words`, `pov`, `tense`, `status`, `known`. Its
+body is the premise. `known` lists names the plot uses that are neither
+characters nor settings ("Earth"), so the check for unknown names (§10, stage
+2) passes them.
 
 **`plot.md`** has no frontmatter. Each chapter is a `##` heading and each beat a
 list item under it, so the author can write it as an outline:

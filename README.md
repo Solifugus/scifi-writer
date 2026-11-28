@@ -14,11 +14,17 @@ without being shown to you first.
 - [docs/findings.md](docs/findings.md) — what building this in gBASIC cost,
   for improving gBASIC.
 
-Status: stage 1 of the design (§10), the skeleton, is done. The window opens
-a story folder or starts a new one from `templates/`, lists its parts in a
-tree (chapters with their status), edits a file in the memo with a modified
-marker, previews it as Markdown, and saves it; unsaved text is kept under the
-story's `.history/` rather than lost. No model is connected yet.
+Status: stage 2 of the design (§10) is done. The window opens a story folder
+or starts a new one from `templates/`, reads the whole story into records,
+and lists its parts in a tree: chapters come from the plot and the chapter
+files together, each with its status, and a chapter the plot names but no
+file holds yet can be started from the Chapter menu. The Checks tab lists
+what is missing or disagrees (a chapter with no beats, a file no plot heading
+names, a title or number that differs, a beat naming someone with no
+character file, front matter that does not read), and choosing one opens the
+file at its line. Files are edited in the memo with a modified marker,
+previewed as Markdown and saved; unsaved text is kept under the story's
+`.history/` rather than lost. No model is connected yet.
 
     make run                          start it
     make run STORY=examples/stories/the-signal

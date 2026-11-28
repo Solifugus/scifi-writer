@@ -15,6 +15,7 @@ shows:      story.md, 48 words
   Chapters
     1 The Signal · drafted
     2 Nobody Believes Her · planned
+    3 The Answer · not written
   Notes
     ideas
 -- choose chapter 1
@@ -49,6 +50,27 @@ still on:   chapters/02-nobody-believes-her.md
 -- a heading row
 shows:      Characters, memo []
 read only:  true
+-- the checks
+status:     · 1 check
+  plot.md:8  a beat names “Halvorsen”, who has no character or setting file
+jumped to:  plot.md line 8
+-- a chapter the plot names but no file holds
+shows:      3 The Answer · not written
+read only:  true
+start on:   true
+  | Chapter 3: The Answer
+  | 
+  | Not written yet. Its beats in plot.md:
+  | 
+  | - Ada stays past dawn and sends the pulse a prime sequence.
+  | 
+  | Chapter > Start this chapter's file begins it.
+says:       Started chapters/03-the-answer.md.
+shows:      chapters/03-the-answer.md, editable true
+row:        3 The Answer · planned
+start on:   false
+-- name Halvorsen as known, and the check goes
+status:     · no checks rows 0
 -- open a folder that is not a story
 says:       There is no story.md in <work>.
 title:      scifi-writer — The Signal
@@ -65,6 +87,7 @@ says:       Unsaved text from the last story was kept in its .history folder.
   Characters
   Settings
   Chapters
+    1 The first chapter · not written
   Notes
 stashed:    1 [".history/story.md/<when>-unsaved.md"]
   chapters/

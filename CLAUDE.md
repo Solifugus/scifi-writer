@@ -55,7 +55,9 @@ either way.
 - A dialog raised inside a handler stops the timers, so a self-test calls
   `ask_*` functions directly with a timer answering, never through
   `win.invoke` of a menu item. Errors go to the status bar, not a dialog.
-- `to` is reserved (`from` is not); `copy(a, b)` copies a file.
+- `to` and `load` are reserved (`from` is not); `copy(a, b)` copies a file.
+- Arrays join with `concat(a, b)`, never `+`; there are no `=>` lambdas.
+- `upper`/`lower` fold ASCII only, so name checks treat only A-Z as capitals.
 - The Claude Code child is started with `env: { ANTHROPIC_API_KEY: nothing }`;
   a key in the environment overrides the subscription login.
 

@@ -7,6 +7,7 @@ target_words:
 pov: close third         # first | close third | omniscient
 tense: past              # past | present
 status: planning         # planning | drafting | revising | done
+known: []                # names in the plot that are neither characters nor settings
 ---
 
 # Premise

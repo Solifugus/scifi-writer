@@ -1,0 +1,98 @@
+== the demo story
+title: The Signal
+plot:
+  [1] The Signal (line 3, 2 beats)
+      4: Ada hears the repeating pulse during her night shift and logs it as noise, as she has for weeks.
+      5: Bored, she taps the pulse's rhythm back on the console, and the next pulse changes.
+  [2] Nobody Believes Her (line 7, 2 beats)
+      8: Ada shows the director, Halvorsen, who has the closure letter in his drawer.
+      9: Halvorsen calls it a feedback loop in her own equipment and tells her to stop.
+  [3] The Answer (line 11, 1 beats)
+      12: Ada stays past dawn and sends the pulse a prime sequence.
+characters: ["Ada Okafor"]
+settings:   ["Carrow Hill Observatory"]
+chapters:
+  chapters/01-the-signal.md: [1] The Signal · drafted · 53 words
+  chapters/02-nobody-believes-her.md: [2] Nobody Believes Her · planned · 0 words
+notes: ["notes/ideas.md"]
+tree:
+  Story  <story story.md>
+  Plot  <plot plot.md>
+  Rules  <rules rules.md>
+  Characters  <heading>
+    Ada Okafor  <character characters/ada.md>
+  Settings  <heading>
+    Carrow Hill Observatory  <setting settings/observatory.md>
+  Chapters  <heading>
+    1 The Signal · drafted  <chapter chapters/01-the-signal.md>
+    2 Nobody Believes Her · planned  <chapter chapters/02-nobody-believes-her.md>
+    3 The Answer · not written  <planned>
+  Notes  <heading>
+    ideas  <note notes/ideas.md>
+problems:
+  plot.md:8: a beat names “Halvorsen”, who has no character or setting file
+rules on: 7 of 8
+first rule: Show, don't tell: emotion through action and dialogue. (line 5)
+== a messy story
+title: Messy
+plot:
+  [1] Arrival (line 6, 2 beats)
+      7: Mira lands; the probe's log names Teodor and "Earth".
+      8: Quietly, Mira's sister Juno waits at the dock for Teodor.
+  [2] The Wait (line 11, 0 beats)
+  [] The Unnumbered (line 13, 0 beats)
+  [2] Again (line 15, 2 beats)
+      16: Somebody arrives.
+      17: Captain Vos says nothing.
+characters: ["broken","Mira Sol"]
+settings:   ["The Dock"]
+chapters:
+  chapters/01-again.md: [1] Arrival · planned · 0 words
+  chapters/01-arrival.md: [1] Arriving · drafted · 2 words
+  chapters/02-the-wait.md: [2] The Wait · planned · 0 words
+  chapters/04-extra.md: [4] Extra · planned · 0 words
+  chapters/prologue.md: []  ·  · 5 words
+notes: []
+tree:
+  Story  <story story.md>
+  Plot  <plot plot.md>
+  Characters  <heading>
+    broken  <character characters/broken.md>
+    Mira Sol  <character characters/mira.md>
+  Settings  <heading>
+    The Dock  <setting settings/dock.md>
+  Chapters  <heading>
+    1 Arrival · planned  <chapter chapters/01-again.md>
+    1 Arriving · drafted  <chapter chapters/01-arrival.md>
+    2 The Wait · planned  <chapter chapters/02-the-wait.md>
+    The Unnumbered · not written  <planned>
+    2 Again · not written  <planned>
+    4 Extra · planned · not in plot  <chapter chapters/04-extra.md>
+    prologue · not in plot  <chapter chapters/prologue.md>
+  Notes  <heading>
+problems:
+  plot.md:7: a beat names “Teodor”, who has no character or setting file
+  plot.md:8: a beat names “Juno”, who has no character or setting file
+  plot.md:11: chapter 2 “The Wait” has no beats
+  plot.md:13: the heading “The Unnumbered” has no chapter number
+  plot.md:13: chapter “The Unnumbered” has no beats
+  plot.md:15: chapter 2 appears twice
+  plot.md:17: a beat names “Vos”, who has no character or setting file
+  chapters/01-arrival.md:0: another file is also chapter 1
+  chapters/01-arrival.md:0: titled “Arriving” here but “Arrival” in plot.md
+  chapters/02-the-wait.md:0: its front matter says chapter 3 but its file name says 2
+  chapters/04-extra.md:0: no heading in plot.md is chapter 4
+  chapters/prologue.md:0: the file name does not start with its chapter number
+  characters/broken.md:3: front matter: multi-line strings (| and >) are not taken; put long text in the file's body
+== new_chapter
+chapters/03-the-answer.md ok true
+---
+chapter: 3
+title: The Answer!
+status: planned       # planned | drafted | revised | final
+summary:
+words: 0
+---
+
+again: chapters/03-the-answer.md is already there
+slugs: nobody-believes-her | chapter | 12-monkeys-3-ways
