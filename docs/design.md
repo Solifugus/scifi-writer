@@ -148,7 +148,7 @@ One window, three panes, on the `ui` module:
 │   3 planned   │                                  │ │                    │ │
 │               │ [Edit] [Preview]   1,842 words   │ └──────────── [Send] ┘ │
 ├───────────────┴──────────────────────────────────┴────────────────────────┤
-│ Ollama · llama3.1:8b · idle                                ~/stories/signal │
+│ Ollama · mistral-nemo · idle                               ~/stories/signal │
 └───────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -194,20 +194,40 @@ says what was cut.
 
 ## 6. The model
 
-- **Providers:** Ollama by default (the local RTX 3070 box, an
-  OpenAI-compatible endpoint), Claude when an `ANTHROPIC_API_KEY` is present.
-  Provider, base URL and model are settings in
-  `~/.config/scifi-writer/settings.md`. Keys come from the environment only and
-  are never written anywhere.
+- **Providers.** Three, chosen in `~/.config/scifi-writer/settings.md`:
+  - **`ollama`** (the default): the local RTX 3070 box, through its
+    OpenAI-compatible endpoint. Free, private, weaker prose.
+  - **`claude-code`**: the author's Claude subscription, through the
+    installed Claude Code CLI run headless (`claude -p`). No API credit
+    needed; requests count against the subscription's usage limits.
+  - **`anthropic`**: the Claude API, when an `ANTHROPIC_API_KEY` with credit
+    is present.
+
+  Keys and logins stay where their own tools keep them; this application
+  never reads, stores or passes one.
 - **Not blocking the window.** `stdlib/llm.bas` calls `webclient`, which
-  blocks, and under `ui.run()` a blocked call freezes the window. So a request
-  is built and read with the pure parts of the wire format, and sent over the
-  asynchronous `http` module, with a watcher taking the answer and updating
-  the window. This is the arrangement gProperties uses (its `llmwire.bas`),
-  and copying it a second time is itself a finding (§9).
-- **No streaming.** `webclient` and `http` give a whole answer, so a draft
-  appears when it is complete; the status line shows that a request is
-  running and for how long. Streaming is a finding, not a workaround.
+  blocks, and under `ui.run()` a blocked call freezes the window. So:
+  - for `ollama` and `anthropic`, a request is built and read with the pure
+    parts of the wire format and sent over the asynchronous `http` module,
+    with a watcher taking the answer and updating the window. This is the
+    arrangement gProperties uses (its `llmwire.bas`), and copying it a second
+    time is itself a finding (§9);
+  - for `claude-code`, `process.start` launches `claude` and a timer polls
+    the handle (`handle.poll()`, `handle.read()`, neither blocks).
+- **The `claude-code` call.** Run so that it is a plain completion, not an
+  agent, and stays small:
+  `claude -p <prompt> --system-prompt <system> --tools "" --strict-mcp-config
+  --setting-sources "" --no-session-persistence --output-format json`
+  (or `stream-json`). Without these it brings Claude Code's own system prompt,
+  tools and settings into every request. The child is started with
+  `env: { ANTHROPIC_API_KEY: nothing }`, because a key in the environment
+  takes precedence over the subscription login, and an unfunded key fails
+  with "Credit balance is too low".
+- **Streaming.** `webclient` and `http` give a whole answer, so for `ollama`
+  and `anthropic` a draft appears when it is complete, with the status line
+  showing how long the request has run. `claude-code` with
+  `--output-format stream-json` streams, because the timer reads whatever has
+  arrived; a draft can appear as it is written.
 - **One request at a time**, cancellable from the status line.
 - **Tests never touch the network.** A `mock` provider answers from fixture
   files, as `llm.offline` and gProperties' mock provider do.
@@ -279,10 +299,11 @@ Each stage ends with a program that runs and `make test` passing. Tests drive
 the window offscreen (`QT_QPA_PLATFORM=offscreen`) with `ui.invoke`, as the
 `ui` cookbook does, and the model through the mock provider.
 
-0. **Spikes.** Three small programs that answer the risky questions: a `ui`
+0. **Spikes.** Four small programs that answer the risky questions: a `ui`
    window opened and driven offscreen in a test; an asynchronous `http` call
    to Ollama answered while `ui.run()` holds the thread, with the window still
-   repainting; the frontmatter subset read and written back unchanged. Start
+   repainting; `claude -p` run by `process.start` and read by a timer the
+   same way; the frontmatter subset read and written back unchanged. Start
    `docs/findings.md`.
 1. **Skeleton.** The window with its three panes. New and open a story
    folder, list its parts, edit a file in the `memo`, preview it, save it. No
@@ -291,7 +312,7 @@ the window offscreen (`QT_QPA_PLATFORM=offscreen`) with `ui.invoke`, as the
    tree; checks for what is missing (a chapter with no beats, a chapter file
    no heading names, a beat naming an unknown character).
 3. **Talking.** The chat tab and the Packet tab, over the asynchronous model
-   path, mock and Ollama.
+   paths: mock, Ollama and Claude Code.
 4. **Build-out.** Draft a chapter from its beats; keep the previous text;
    write its summary.
 5. **Critique and revise.** Critique items with boxes; revise with the ticked

@@ -6,8 +6,9 @@ them, critiques it, and revises it on request; you edit until it is yours;
 then it compiles into a manuscript, a PDF and an EPUB.
 
 Stories are folders of Markdown files, kept outside this repository. The
-model is local Ollama by default, or Claude when `ANTHROPIC_API_KEY` is set,
-and nothing is sent to either without being shown to you first.
+model is local Ollama by default, or Claude through your Claude subscription
+(the Claude Code CLI) or the Claude API, and nothing is sent to any of them
+without being shown to you first.
 
 - [docs/design.md](docs/design.md) — the design. Read it first.
 - [docs/findings.md](docs/findings.md) — what building this in gBASIC cost,

@@ -51,3 +51,14 @@ this repository never edits it. Design context: [design.md](design.md) §9.
   No EPUB or DOCX writer either, and no token streaming in `webclient`/`http`.
 - **Workaround:** planned: a plain `gpdf` draft PDF, an EPUB built with `zip`,
   no DOCX, a whole-answer model call with a running indicator.
+
+## 2026-11-28 — CC — while: checking `process.start` for the `claude-code` provider
+- **Type:** doc-gap
+- **Severity:** low
+- **What:** docs/reference.md's Process Module section documents an `env`
+  option ("merged over the inherited environment ... `nothing` to unset it")
+  and, about eighty lines later, says "Environment is inherited from the
+  interpreter (no per-call environment override in this version)." One of
+  the two is stale. An agent reading the second stops looking.
+- **Workaround:** planned: trust the `env` option and prove it in the stage 0
+  spike that runs `claude` with `env: { ANTHROPIC_API_KEY: nothing }`.
