@@ -51,6 +51,8 @@ this repository never edits it. Design context: [design.md](design.md) §9.
   No EPUB or DOCX writer either, and no token streaming in `webclient`/`http`.
 - **Workaround:** planned: a plain `gpdf` draft PDF, an EPUB built with `zip`,
   no DOCX, a whole-answer model call with a running indicator.
+- **Status (same day):** the streaming half of this entry was wrong; see the
+  agent-stumble entry below. `http` streams.
 
 ## 2026-11-28 — CC — while: checking `process.start` for the `claude-code` provider
 - **Type:** doc-gap
@@ -62,3 +64,79 @@ this repository never edits it. Design context: [design.md](design.md) §9.
   the two is stale. An agent reading the second stops looking.
 - **Workaround:** planned: trust the `env` option and prove it in the stage 0
   spike that runs `claude` with `env: { ANTHROPIC_API_KEY: nothing }`.
+- **Status (same day):** the `env` option works; `spikes/claude_stream.bas`
+  unsets the key with it. The "no per-call environment override" sentence is
+  the stale one.
+
+## 2026-11-28 — CC — while: writing spike B (Ollama streaming)
+- **Type:** agent-stumble
+- **Severity:** medium
+- **What:** I wrote into the design and into the first entry of this log that
+  `webclient` and `http` "give a whole answer", so model output could not
+  stream. `http` delivers `data` events as bytes arrive (docs/reference.md,
+  HTTP Module), and Ollama's NDJSON streams through it: 125 chunks in
+  `spikes/ollama_stream.bas`. I had generalised from `llm.bas`'s design note
+  ("Token streaming ... depends on `webclient` streaming support") to the
+  `http` module without reading the `http` section.
+- **Workaround:** corrected design §6. Lesson for agents: `llm_design.md`
+  speaks for `llm.bas` only; read the transport's own section.
+
+## 2026-11-28 — CC — while: checking `llm.ask` before relying on it
+- **Type:** doc-gap
+- **Severity:** high
+- **What:** docs/ai/COOKBOOK.md (the agent-facing idioms) says
+  "`llm.ask(m, prompt)` returns `{ok, text, message}` — failure is a VALUE".
+  The binary says `llm.ask(m, system, prompt)` returning "the assistant's
+  text (a string, or unknown on an empty completion)" (`gbasic --doc
+  llm.ask`; stdlib/llm.bas:1037), as llm_design.md §3 does. An agent following
+  the cookbook passes two arguments and reads `.ok` off a string.
+- **Workaround:** none needed here (scifi-writer does not call `llm.ask`);
+  reported so the cookbook line is corrected.
+
+## 2026-11-28 — CC — while: writing spike A (the window)
+- **Type:** doc-gap
+- **Severity:** medium
+- **What:** two things about the `markdown` part. (1) `win.write("preview",
+  text)` raises "a `markdown` has no `text` option", while
+  `win.set("preview", "text", text)` works; the message names the very option
+  that `set` accepts, and `write` is the verb every other text part takes.
+  (2) The reference says `text` on a markdown part is "the markdown written",
+  but it reads back Qt's re-serialisation: `* * *` comes back as `- - -`, a
+  blank line after it is dropped, and two newlines are added at the end.
+- **Workaround:** `set(..., "text", ...)` to show; never read source back
+  from the preview (the `memo` is the source).
+
+## 2026-11-28 — CC — while: writing the frontmatter reader
+- **Type:** doc-gap
+- **Severity:** medium
+- **What:** docs/ai/UNLEARN.md says strings are "length-counts-bytes", but
+  `len("a—b: c")` is 6 (codepoints; the bytes are 8), and `find` and `mid` count
+  codepoints too, so the three agree. An agent believing UNLEARN would write
+  byte arithmetic that is wrong on any non-ASCII text. Separately,
+  `gbasic --doc find` says "`-1` / `nothing` when absent" where RULES.md #12
+  says "never `-1`".
+- **Workaround:** measured before writing slicing code; used `!= nothing`.
+
+## 2026-11-28 — CC — while: writing the frontmatter reader
+- **Type:** agent-stumble
+- **Severity:** low
+- **What:** wrote `"\"` for a backslash (and `"\\"`, `"\" + chr(34)`), from C
+  and Python habit; in gBASIC `\` escapes the quote, so the literal never
+  closes. `gbasic --check` reported "syntax error, unexpected string,
+  expecting `then`" at line 276, three lines below the cause (273), which sent
+  me to the wrong line first. Also called `max(1, n)`; gBASIC's `max` takes
+  one array (`max([1, n])`). That one's message was clear.
+- **Workaround:** `chr(92)`. A lexer hint on a string that swallows the rest
+  of its line ("a backslash escapes the next character; for a backslash write
+  ...") would have pointed at the cause.
+
+## 2026-11-28 — CC — while: writing spike A (the window)
+- **Type:** language-surprise
+- **Severity:** low
+- **What:** a raise inside an `on <part>.pressed` handler (fired by
+  `win.invoke`) printed its runtime error and the program carried on, where a
+  raise in a `watch` body stops the program (UNLEARN). Not checked whether the
+  `ui` reference documents this. Separately, every offscreen run prints "This
+  plugin does not support propagateSizeHints()" on stderr (Qt's offscreen
+  platform), which a test runner has to filter or ignore.
+- **Workaround:** none needed; tests/run.sh discards stderr.

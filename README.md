@@ -14,7 +14,11 @@ without being shown to you first.
 - [docs/findings.md](docs/findings.md) — what building this in gBASIC cost,
   for improving gBASIC.
 
-Status: designed; nothing built yet.
+Status: stage 0 of the design (§10) is done. Four spikes answered the risky
+questions: the window opens and is driven offscreen; Ollama and the Claude
+subscription both stream into it while it stays responsive; and the front
+matter reader round-trips every Whatif template and canon file. `make test`
+runs the offline checks, `make spikes` the live ones.
 
 ## License
 

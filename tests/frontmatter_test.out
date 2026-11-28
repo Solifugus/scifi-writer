@@ -1,0 +1,44 @@
+-- round trip
+whatif-book.md: ok true, front true, same true
+whatif-character.md: ok true, front true, same true
+whatif-earth-reply.md: ok true, front true, same true
+whatif-event.md: ok true, front true, same true
+whatif-location.md: ok true, front true, same true
+whatif-species.md: ok true, front true, same true
+whatif-style.md: ok true, front false, same true
+whatif-thread.md: ok true, front true, same true
+whatif-transmission.md: ok true, front true, same true
+whatif-world.md: ok true, front true, same true
+story.md: ok true, front true, same true
+plain.md: ok true, front false, same true
+nested-list.md: ok true, front true, same true
+-- values are text
+title:        The Signal
+length:       novella
+target_words: 30000 (string)
+tags:         ["first contact","night shift","isolation"]
+model:        {"provider":"ollama","name":"mistral-nemo"}
+missing:      (none)
+source:       firsthand
+events:       []
+question:     {"form":"text","options":[],"allow_comment":"false","window_days":"14","stake":""}
+empty sender: []
+apostrophe:   the vent Ada's crew calls the Warm
+list in block: {"form":"choice","options":["Answer the signal.","Don't answer; log it as noise."],"window_days":"14"}
+-- set keeps the line
+length: novel            # short | novella | novel
+status: drafting
+tags: [first contact, "night: shift"]
+series: none yet
+reads back:   ["first contact","night: shift"]
+body kept:    true
+sender: ninth
+status: published     # draft | scheduled | published
+block refused: true: 'question' holds an indented block, which set does not rewrite
+-- refusals
+bad-multiline.md: line 2: multi-line strings (| and >) are not taken; put long text in the file's body
+bad-orphan-indent.md: line 3: an indented line belongs under a `key:` with nothing after the colon
+bad-deep.md: line 4: this line nests a second level under 'model', which is not taken
+bad-unclosed.md: line 1: the front matter opened here is never closed by a line holding only ---
+bad-nospace.md: line 2: put a space after the colon in 'title:'
+bad-mixed.md: line 4: the block under 'cast' mixes `- item` lines and `key: value` lines

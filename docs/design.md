@@ -276,7 +276,7 @@ tics.
   blocks, and under `ui.run()` a blocked call freezes the window. So:
   - for `ollama` and `anthropic`, a request is built and read with the pure
     parts of the wire format and sent over the asynchronous `http` module,
-    with a watcher taking the answer and updating the window. This is the
+    with a watcher on `http.events` taking each piece and updating the window. This is the
     arrangement gProperties uses (its `llmwire.bas`), and copying it a second
     time is itself a finding (§9);
   - for `claude-code`, `process.start` launches `claude` and a timer polls
@@ -290,11 +290,12 @@ tics.
   `env: { ANTHROPIC_API_KEY: nothing }`, because a key in the environment
   takes precedence over the subscription login, and an unfunded key fails
   with "Credit balance is too low".
-- **Streaming.** `webclient` and `http` give a whole answer, so for `ollama`
-  and `anthropic` a draft appears when it is complete, with the status line
-  showing how long the request has run. `claude-code` with
-  `--output-format stream-json` streams, because the timer reads whatever has
-  arrived; a draft can appear as it is written.
+- **Streaming.** Both paths stream. `http` delivers `data` events as bytes
+  arrive, and Ollama's `/api/chat` with `stream: true` sends one JSON line per
+  piece; Claude Code's `--output-format stream-json` with
+  `--include-partial-messages` does the same on the child's stdout. A draft
+  appears in the editor as it is written. (`spikes/ollama_stream.bas`,
+  `spikes/claude_stream.bas`.)
 - **One request at a time**, cancellable from the status line.
 - **Tests never touch the network.** A `mock` provider answers from fixture
   files, as `llm.offline` and gProperties' mock provider do.
@@ -353,7 +354,6 @@ Expected before any code is written:
 
 - `llm.bas` has no asynchronous form, and no pure split of request-building
   from sending; gProperties had to copy the wire format to get one.
-- No token streaming in `webclient` or `http`.
 - No YAML reader, so no frontmatter reader.
 - `gpdf` cannot yet lay out a printed book.
 - No EPUB or DOCX writer.

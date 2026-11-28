@@ -1,0 +1,56 @@
+# scifi-writer — notes for agents
+
+A desktop application in gBASIC for building out one-off stories from a plot
+the author designs. Read `docs/design.md` first; it is authoritative, and a
+contradiction with it is reported to the author, never silently edited
+either way.
+
+## Standing rules
+
+- **Before writing gBASIC**, read `~/development/gbasic/docs/ai/START-HERE.md`
+  and follow it (RULES, then UNLEARN). Ask the binary before guessing:
+  `gbasic --doc NAME`, then `gbasic --check FILE` until clean, then run. The
+  binary outranks every page, including the agent docs.
+- **Log findings as they happen**, in `docs/findings.md`, *before continuing*:
+  gBASIC bugs, missing features, doc gaps and surprises, **and your own
+  stumbles** (a wrong idiom, a document you trusted that was wrong, a question
+  `gbasic --doc` could not answer). The stumbles are as wanted as the bugs;
+  write them plainly. This log is how gBASIC gets better for AI programmers.
+- **Never edit `~/development/gbasic`.** Findings reach it through that
+  repository's own process.
+- **Every library lives in `src/`**, loaded as `load NAME from "../src/NAME.bas"`
+  from tests and spikes. One file loaded by two spellings of its path is two
+  libraries.
+- **Tests never touch the network or a model.** `make test` runs offscreen
+  (`QT_QPA_PLATFORM=offscreen`) and compares each `tests/*.bas` with its
+  `.out` byte for byte. Live checks belong in `make spikes`.
+- **Every `.bas` file starts with**
+  `' SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-gBASIC-exception`
+  and `' Copyright 2026 Matthew C. Tedder`.
+- **Build skeleton first** (design §10): each stage a working program, thin
+  everywhere, before any part is thick.
+
+## gBASIC traps met here
+
+- State a `ui` handler changes lives in one record's fields (`g.count = ...`);
+  a plain assignment in a handler makes a local. A function given a record
+  gets a copy: return the new value and let the owner assign it.
+- `watch` goes inside `program`, and is declared before the thing it watches
+  starts (`http.events` before `http.start`).
+- `ui.stop()` does not cancel timers: `timer.cancel` every repeating timer or
+  the program never exits.
+- A `markdown` part is shown with `win.set(part, "text", t)`, not `write`, and
+  its `text` reads back rewritten by Qt. The `memo` is the source.
+- `find` misses with `nothing`: test `!= nothing`. `len`, `find` and `mid`
+  count characters, not bytes.
+- `"\"` does not close: a backslash is `chr(92)`. `max` takes one array.
+- `1 = true` is true: branch on `type(v) = "boolean"` where a value may be a
+  number. Front matter values are text for this reason.
+- The Claude Code child is started with `env: { ANTHROPIC_API_KEY: nothing }`;
+  a key in the environment overrides the subscription login.
+
+## Commands
+
+    make test      golden tests, offscreen, no network
+    make check     gbasic --check on every program
+    make spikes    live: the Ollama box, the Claude subscription, the Whatif canon
