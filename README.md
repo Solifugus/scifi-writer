@@ -14,11 +14,17 @@ without being shown to you first.
 - [docs/findings.md](docs/findings.md) — what building this in gBASIC cost,
   for improving gBASIC.
 
-Status: stage 0 of the design (§10) is done. Four spikes answered the risky
-questions: the window opens and is driven offscreen; Ollama and the Claude
-subscription both stream into it while it stays responsive; and the front
-matter reader round-trips every Whatif template and canon file. `make test`
-runs the offline checks, `make spikes` the live ones.
+Status: stage 1 of the design (§10), the skeleton, is done. The window opens
+a story folder or starts a new one from `templates/`, lists its parts in a
+tree (chapters with their status), edits a file in the memo with a modified
+marker, previews it as Markdown, and saves it; unsaved text is kept under the
+story's `.history/` rather than lost. No model is connected yet.
+
+    make run                          start it
+    make run STORY=examples/stories/the-signal
+    make test                         offline checks, including the window's
+                                      own drive-through (--self-test)
+    make spikes                       the live Ollama and Claude checks
 
 ## License
 

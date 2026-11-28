@@ -1,6 +1,10 @@
 # SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-gBASIC-exception
 
-.PHONY: test check spikes
+.PHONY: run test check spikes
+
+# The application. A story folder may follow: make run STORY=~/stories/x
+run:
+	gbasic src/scifi_writer.bas $(STORY)
 
 # Golden tests: offscreen, no network, no model.
 test: check

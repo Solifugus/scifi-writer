@@ -1,0 +1,81 @@
+-- opened with no story
+title:      scifi-writer
+save on:    false
+menus:      ["New story...","Open story...",unknown,"Save",unknown,"Quit"]
+-- open the demo story
+title:      scifi-writer — The Signal
+shows:      story.md, 48 words
+  Story
+  Plot
+  Rules
+  Characters
+    Ada Okafor
+  Settings
+    Carrow Hill Observatory
+  Chapters
+    1 The Signal · drafted
+    2 Nobody Believes Her · planned
+  Notes
+    ideas
+-- choose chapter 1
+shows:      chapters/01-the-signal.md, 53 words
+memo:       --- ...
+editable:   true
+-- preview it
+memo shown: false
+preview:    true
+no front:   true
+emphasis:   true
+button:     Edit
+back:       Preview, memo shown true
+-- edit, look away, come back
+shows:      chapters/01-the-signal.md •, 60 words
+title:      scifi-writer — The Signal •
+save on:    true
+plot:       plot.md, save on false
+title:      scifi-writer — The Signal •
+came back:  chapters/01-the-signal.md •, edit kept true
+disk:       true
+-- undo by hand clears the marker
+shows:      chapters/01-the-signal.md, title scifi-writer — The Signal
+-- save
+disk:       true
+shows:      chapters/01-the-signal.md, save on false
+title:      scifi-writer — The Signal
+says:       Saved chapters/01-the-signal.md.
+-- a save relabels the tree
+row:        2 Nobody Believes Her · drafted
+still on:   chapters/02-nobody-believes-her.md
+-- a heading row
+shows:      Characters, memo []
+read only:  true
+-- open a folder that is not a story
+says:       There is no story.md in <work>.
+title:      scifi-writer — The Signal
+-- cancel a dialog
+title:      scifi-writer — The Signal
+-- unsaved text survives switching stories
+title:      scifi-writer — The Signal •
+-- new story
+title:      scifi-writer — The Long Dark
+says:       Unsaved text from the last story was kept in its .history folder.
+  Story
+  Plot
+  Rules
+  Characters
+  Settings
+  Chapters
+  Notes
+stashed:    1 [".history/story.md/<when>-unsaved.md"]
+  chapters/
+  characters/
+  notes/
+  plot.md
+  rules.md
+  settings/
+  story.md
+refused:    true
+-- close with an unsaved edit
+open:       false
+stashed:    2 [".history/plot.md/<when>-unsaved.md"]
+kept text:  true

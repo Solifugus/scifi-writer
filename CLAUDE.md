@@ -46,11 +46,22 @@ either way.
 - `"\"` does not close: a backslash is `chr(92)`. `max` takes one array.
 - `1 = true` is true: branch on `type(v) = "boolean"` where a value may be a
   number. Front matter values are text for this reason.
+- A `window` declared in a library cannot be reached, so the window lives in
+  `src/scifi_writer.bas` and is tested by its own `--self-test` (golden:
+  `tests/app.out`). Put logic that needs no window in `src/story.bas` and
+  friends.
+- A `tree`'s subject is a plain variable (`rows`), never `g.rows`: replace
+  its contents in place (`replace_rows`) and `win.refresh("parts")`.
+- A dialog raised inside a handler stops the timers, so a self-test calls
+  `ask_*` functions directly with a timer answering, never through
+  `win.invoke` of a menu item. Errors go to the status bar, not a dialog.
+- `to` is reserved (`from` is not); `copy(a, b)` copies a file.
 - The Claude Code child is started with `env: { ANTHROPIC_API_KEY: nothing }`;
   a key in the environment overrides the subscription login.
 
 ## Commands
 
+    make run       the application (make run STORY=~/stories/x)
     make test      golden tests, offscreen, no network
     make check     gbasic --check on every program
     make spikes    live: the Ollama box, the Claude subscription, the Whatif canon

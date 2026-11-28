@@ -140,3 +140,58 @@ this repository never edits it. Design context: [design.md](design.md) §9.
   plugin does not support propagateSizeHints()" on stderr (Qt's offscreen
   platform), which a test runner has to filter or ignore.
 - **Workaround:** none needed; tests/run.sh discards stderr.
+
+## 2026-11-28 — CC — while: starting stage 1 (the skeleton window)
+- **Type:** bug
+- **Severity:** medium
+- **What:** a `window` block inside a `library ... end library` passes
+  `gbasic --check` cleanly, but nothing can reach it at run time: inside the
+  library `ui.open(win)` raises "undefined variable: win", and from the
+  loader both `ui.open(w.win)` and `w.win.invoke(...)` raise "library 'w' has
+  no function 'win'". So a window and its handlers cannot be put in a
+  library, which is what would let a test program load the application's
+  window and drive it. Neither the reference nor the ui cookbook says whether
+  a library may declare a window; --check should refuse it if it may not.
+- **Workaround:** the window stays in the program file, and the program has a
+  `--self-test` mode that drives it (the cookbook's "check idiom"); the golden
+  test runs that mode.
+
+## 2026-11-28 — CC — while: building the stage 1 window
+- **Type:** language-surprise
+- **Severity:** low
+- **What:** a `tree` or `table` subject must be a plain variable:
+  `tree parts to show g.rows` is a parse error ("unexpected `.`"). Since a
+  handler cannot rebind `main`'s variables, replacing the whole list (opening
+  another story) means emptying it in place with `remove` in a loop and
+  refilling it with `append`, then `win.refresh`. It works, but a
+  `clear(array)` or a subject that may be a record field would say it
+  directly; the cookbook only shows a list growing.
+- **Workaround:** `replace_rows` in src/scifi_writer.bas.
+
+## 2026-11-28 — CC — while: building the stage 1 window
+- **Type:** doc-gap
+- **Severity:** low
+- **What:** `copy(from, to)` copies a file and works, but `gbasic --doc copy`
+  says "a builtin the reference does not describe yet". I found it only
+  because the reference mentions it in passing under `file_mtime`. There is
+  no `copy_tree`; copying a folder is a loop over `files(d, "**/*")`.
+- **Workaround:** `copy_tree` helper in the program.
+
+## 2026-11-28 — CC — while: building the stage 1 window
+- **Type:** agent-stumble
+- **Severity:** low
+- **What:** named a function's parameters `(from, to)`; `to` is reserved.
+  `--check` said so plainly ("'to' is a reserved word and cannot be used as a
+  name"), which is the kind of message that costs nothing.
+- **Workaround:** `(source, target)`.
+
+## 2026-11-28 — CC — while: checking the stage 1 window by eye
+- **Type:** missing-feature
+- **Severity:** low
+- **What:** there is no verb that saves a window's image (`ui.render_svg`
+  draws SVG only). An agent checking a layout it cannot see has to start the
+  program on the real display and capture the screen with the desktop's own
+  tool (spectacle here), which needs a display, a sleep and a guess at
+  timing. `win.grab(file)` (QWidget::grab, which works offscreen) would let
+  a self-test or an agent look at what it built.
+- **Workaround:** `spectacle -b -n -a -o shot.png` while the program runs.
