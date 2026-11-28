@@ -18,4 +18,6 @@ Status: designed; nothing built yet.
 ## License
 
 Copyright 2026 Matthew C. Tedder. Licensed under the GNU General Public
-License, version 2 only (SPDX: `GPL-2.0-only`). See [LICENSE](LICENSE).
+License, version 2 only, with an additional permission for gBASIC. See
+[LICENSE](LICENSE) for the license and [EXCEPTION](EXCEPTION) for the
+permission. SPDX: `GPL-2.0-only WITH LicenseRef-gBASIC-exception`.
