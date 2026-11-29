@@ -344,3 +344,17 @@ this repository never edits it. Design context: [design.md](design.md) §9.
   function, outside it they use the built-in"). Exactly the kind of quiet
   trap an agent walks into; reported before it could bite.
 - **Workaround:** renamed it `against`.
+
+## 2026-11-28 — CC — while: a checklist of critique items (stage 6)
+- **Type:** missing-feature
+- **Severity:** medium
+- **What:** a `table ... to edit rows` with a boolean field draws check boxes,
+  but a program cannot use them as a checklist: `win.cell` reads a tick
+  back as the text `"false"` (type lost), `win.subject` refuses a table
+  ("has no form bound"), a table has no `changed` event (refused by name),
+  and nothing sets a cell from the program, so a self-test cannot tick one.
+  Also `field use(...)` is a parse error: `use` is reserved.
+- **Workaround:** the checklist is a Markdown file (`critiques/<chapter>.md`,
+  `- [ ] **Name**: text`), shown in a `to show` table with a ✓ column; a
+  button (or a double-click, `activated`) flips the chosen item in the file.
+  Files are the truth anyway, and the author can tick them in any editor.

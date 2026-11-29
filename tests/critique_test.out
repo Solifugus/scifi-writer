@@ -1,0 +1,71 @@
+== the critique packet
+  size: 4,937 characters, about 1,235 tokens of 7,000, reply 1200
+  instructions · what the model is asked to be
+  story.md · whole
+  rules.md · 7 ticked rules
+  plot.md · whole
+  characters/ada.md · named in chapter 2's beats
+  settings/observatory.md · whole; the beats do not name it
+  chapters/01-the-signal.md · whole, the chapter before
+  chapters/02-nobody-believes-her.md · whole, the chapter in view
+  the question · as typed
+  > Critique chapter 2, “Nobody Believes Her”, against its beats:
+  > 
+  > - Ada shows the director, Halvorsen, who has the closure letter in his drawer.
+  > - Halvorsen calls it a feedback loop in her own equipment and tells her to stop.
+  the chapter is in it: true
+== the items read from a model's answer
+  [The closure letter is seen too late] The plot puts the letter in Halvorsen's drawer from the start of the scene, but Ada only glimpses it after the argument; let her see it as she sets the log down, so his refusal reads as cover.
+  [Halvorsen's reason is thin] "Feedback" is one word; give him the feedback-loop explanation the beat names, in his own terms, so the reader can half believe him.
+  [The shiver] The shiver down her spine tells her fear; Ada's habit is counting, so let her count something instead.
+  [Ending on a resolve] "She would be there." states her decision outright; end on an action that shows it.
+== the critique file
+  | ---
+  | chapter: 2
+  | by: Mock
+  | when: 2026-11-28
+  | ---
+  | 
+  | # Critique of chapter 2: Nobody Believes Her
+  | 
+  | <!-- Tick the items to act on; Revise sends the ticked ones. Edit, add or delete items freely. -->
+  | 
+  | - [ ] **The closure letter is seen too late**: The plot puts the letter in Halvorsen's drawer from the start of the scene, but Ada only glimpses it after the argument; let her see it as she sets the log down, so his refusal reads as cover.
+  | - [ ] **Halvorsen's reason is thin**: "Feedback" is one word; give him the feedback-loop explanation the beat names, in his own terms, so the reader can half believe him.
+  | - [ ] **The shiver**: The shiver down her spine tells her fear; Ada's habit is counting, so let her count something instead.
+  | - [ ] **Ending on a resolve**: "She would be there." states her decision outright; end on an action that shows it.
+  | - [ ] **Pattern: "Not X but Y" turns**: “wasn't the equipment, but” (line 18): say this another way, or cut it.
+  | - [ ] **Pattern: A shiver down the spine**: “shiver ran down” (line 21): say this another way, or cut it.
+  | - [ ] **Pattern: Eyes widening**: “eyes widened” (line 21): say this another way, or cut it.
+  | - [ ] **Pattern: Couldn't help but**: “couldn't help but” (line 27): say this another way, or cut it.
+  | - [ ] **Pattern: A chapter that ends on a one-sentence paragraph**: “She would be there.” (line 34): say this another way, or cut it.
+  | 
+  file: critiques/02-nobody-believes-her.md
+== ticking
+  9 items, ticked 0
+  ticked: line 11 The closure letter is seen too late
+  ticked: line 13 The shiver
+  front matter untouched: true
+== the revision packet
+  size: 4,865 characters, about 1,217 tokens of 7,000, reply 2000
+  instructions · what the model is asked to be
+  story.md · whole
+  rules.md · 7 ticked rules
+  plot.md · whole
+  characters/ada.md · named in chapter 2's beats
+  settings/observatory.md · whole; the beats do not name it
+  chapters/01-the-signal.md · whole, the chapter before
+  chapters/02-nobody-believes-her.md · whole, the chapter to revise
+  the question · as typed
+  > Revise chapter 2, “Nobody Believes Her” (about 155 words), with these changes:
+  > 
+  > - The closure letter is seen too late: The plot puts the letter in Halvorsen's drawer from the start of the scene, but Ada only glimpses it after the argument; let her see it as she sets the log down, so his refusal reads as cover.
+  > - The shiver: The shiver down her spine tells her fear; Ada's habit is counting, so let her count something instead.
+== what the revision changed
+  kept 7, changed 3, added 0, removed 0
+  | ~~"Feedback,"~~ **"It's a feedback loop,"** Halvorsen ~~muttered.~~ **said.** He turned a ~~page slowly.~~ **page.** "Your own equipment, ~~talking~~ **hearing your own hand on the desk and playing it back** to ~~itself."~~ **you."**
+  | ~~A shiver ran down her spine as~~ **She counted the seconds before** he ~~finally~~ looked ~~at her. His eyes widened, barely,~~ **up. Nine. Something moved in his face** and ~~then the look~~ was gone.
+  | She ~~would be there.~~ **took her coat off the hook and hung it back up.**
+  One. / ~~Two.~~ / Three. / **Four, new.** (kept 2, changed 0, added 1, removed 1)
+  same: Same. (kept 1)
+  from nothing: **All new.**

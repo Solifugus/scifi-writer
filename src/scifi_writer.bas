@@ -20,7 +20,9 @@
 '        (or claude-code): one real question about the demo story, through
 '        the same code the window uses; `make spikes` runs both. With
 '        --draft it drafts chapter 2 instead; with --study [author-slug] it
-'        studies a starter author (H. G. Wells) in a library of its own. Add --stay, on a display, to
+'        studies a starter author (H. G. Wells) in a library of its own;
+'        with --revise it critiques a draft of chapter 2 and revises it with
+'        the first three points. Add --stay, on a display, to
 '        keep the window up afterwards.
 '
 ' The window lives here rather than in a library, because a window declared
@@ -42,6 +44,7 @@ load model from "model.bas"
 load measure from "measure.bas"
 load patterns from "patterns.bas"
 load style from "style.bas"
+load critique from "critique.bas"
 
 window writer( title: "scifi-writer", width: 1200, height: 760 )
 
@@ -58,6 +61,11 @@ window writer( title: "scifi-writer", width: 1200, height: 760 )
         item act_new_chapter( label: "Start this chapter's file", enabled: false )
         separator()
         item act_draft(   label: "Draft from its beats", shortcut: "Ctrl+D" )
+        item act_critique( label: "Critique it" )
+        item act_revise(  label: "Revise with the ticked items" )
+        item act_compare( label: "Compare with the saved text" )
+        item act_discard( label: "Discard the revision" )
+        separator()
         item act_restore( label: "Bring back the previous version" )
     end menu
 
@@ -125,17 +133,37 @@ window writer( title: "scifi-writer", width: 1200, height: 760 )
                 end tab
                 tab "Critique"
                     text crit_head( label: "Choose a chapter to check its prose." )
-                    table matches to show match_rows
-                        field where( label: "Line" )
-                        field found( label: "Found" )
-                        field what(  label: "Pattern" )
-                    end table
-                    table measures to show measure_rows
-                        field measure( label: "Measure" )
-                        field value(   label: "Value" )
-                        field target(  label: "Target" )
-                    end table
-                    text critique_later( label: "Critique items and revising arrive in stage 6." )
+                    row
+                        button critique_btn( text: "Critique" )
+                        button tick(         text: "Tick / untick" )
+                        button revise_btn(   text: "Revise with the ticked" )
+                        stretch()
+                        button compare_btn(  text: "Compare" )
+                        button discard_btn(  text: "Discard" )
+                    end row
+                    tabs crit_tabs
+                        tab "Items"
+                            table items to show item_rows
+                                field mark( label: "✓" )
+                                field name( label: "Item" )
+                            end table
+                            markdown item_view()
+                        end tab
+                        tab "Patterns"
+                            table matches to show match_rows
+                                field where( label: "Line" )
+                                field found( label: "Found" )
+                                field what(  label: "Pattern" )
+                            end table
+                        end tab
+                        tab "Measures"
+                            table measures to show measure_rows
+                                field measure( label: "Measure" )
+                                field value(   label: "Value" )
+                                field target(  label: "Target" )
+                            end table
+                        end tab
+                    end tabs
                 end tab
                 tab "Style"
                     text style_head( label: "" )
@@ -190,6 +218,50 @@ window writer( title: "scifi-writer", width: 1200, height: 760 )
 
     on act_restore.pressed
         restore_previous()
+    end on
+
+    on critique_btn.pressed
+        critique_chapter()
+    end on
+
+    on act_critique.pressed
+        critique_chapter()
+    end on
+
+    on tick.pressed
+        tick_item()
+    end on
+
+    on items.activated
+        tick_item()
+    end on
+
+    on items.chosen
+        show_item()
+    end on
+
+    on revise_btn.pressed
+        revise_chapter()
+    end on
+
+    on act_revise.pressed
+        revise_chapter()
+    end on
+
+    on compare_btn.pressed
+        show_compare()
+    end on
+
+    on act_compare.pressed
+        show_compare()
+    end on
+
+    on discard_btn.pressed
+        discard_revision()
+    end on
+
+    on act_discard.pressed
+        discard_revision()
     end on
 
     on act_install.pressed
@@ -447,6 +519,7 @@ function show_part(at)
     if is_unknown(at) or g.folder = "" then
         return nothing
     end if
+    g.comparing = false
     keep_current()
     row = rows[at]
     g.loading = true
@@ -553,6 +626,11 @@ function save_current()
         return nothing
     end if
     text = writer.read("prose")
+    kept = ""
+    if g.revision.path != "" and g.revision.path = g.current then
+        ' Keeping a revision: the text it replaces goes to .history first.
+        kept = story.keep(g.folder, g.current, read(file_of(g.current)))
+    end if
     done = write({file}file_of(g.current), text)
     g.disk = text
     keep_current()
@@ -575,6 +653,11 @@ function save_current()
     analyse()
     if starts_with(g.current, "/") then
         refresh_authors()
+    end if
+    if kept != "" then
+        g.draft = { path: g.current, number: g.revision.number, old: "", words: 0, kept: kept, done: "Revised" }
+        g.revision = { path: "", number: "" }
+        start_summary(text)
     end if
     return nothing
 end function
@@ -830,6 +913,10 @@ function finish_talk(note)
         finish_summary(note)
     else if g.talk.kind = "study" then
         finish_study(note)
+    else if g.talk.kind = "critique" then
+        finish_critique(note)
+    else if g.talk.kind = "revise" then
+        finish_revise(note)
     else
         g.chat = append(g.chat, { role: "assistant", content: g.talk.text,
                                   about: g.talk.label, note: note })
@@ -849,12 +936,14 @@ end function
 function progress()
     if g.talk.kind = "chat" then
         show_chat()
-    else if g.talk.kind = "draft" and g.current = g.draft.path then
+    else if (g.talk.kind = "draft" or g.talk.kind = "revise") and g.current = g.draft.path then
         g.loading = true
         writer.write("prose", draft_preview())
         g.loading = false
     else if g.talk.kind = "study" then
         writer.set("traits_view", "text", "*Studying " + g.studying.name + "…*" + chr(10) + chr(10) + g.talk.text)
+    else if g.talk.kind = "critique" then
+        writer.set("item_view", "text", "*Critiquing chapter " + g.crit.number + "…*" + chr(10) + chr(10) + g.talk.text)
     end if
     return nothing
 end function
@@ -939,12 +1028,17 @@ function busy_marks()
             doing = "summarising chapter " + g.draft.number
         else if g.talk.kind = "study" then
             doing = "studying " + g.studying.name
+        else if g.talk.kind = "critique" then
+            doing = "critiquing chapter " + g.crit.number
+        else if g.talk.kind = "revise" then
+            doing = "revising chapter " + g.draft.number
         end if
         writer.set("model", "text", g.talk.label + " · " + doing + ", " + string(secs) + " s")
     else
         writer.set("model", "text", model.label(g.cfg) + " · idle")
     end if
-    for each part in ["send", "act_send", "use_ollama", "use_claude", "use_mock", "act_draft", "study"]
+    for each part in ["send", "act_send", "use_ollama", "use_claude", "use_mock", "act_draft", "study",
+                      "critique_btn", "act_critique", "revise_btn", "act_revise"]
         writer.set(part, "enabled", not busy)
     end for
     writer.set("stop_talk", "enabled", busy)
@@ -1012,7 +1106,7 @@ function draft_chapter()
         tell("The draft's packet is too big for " + model.label(g.cfg) + ", even cut back: see the Packet tab.")
         return nothing
     end if
-    g.draft = { path: path, number: number, old: old, words: words, kept: "" }
+    g.draft = { path: path, number: number, old: old, words: words, kept: "", done: "Drafted" }
     failed = start_request(p)
     if failed != "" then
         g.draft.path = ""
@@ -1050,6 +1144,13 @@ function finish_draft(note)
     text = story.with_body(g.draft.old, body, { status: "drafted", words: string(story.words(body)) })
     done = write({file}join_path(g.folder, g.draft.path), text)
     g.talk.text = body
+    start_summary(text)
+    return nothing
+end function
+
+' Ask for the summary of the chapter in g.draft, just written to disk as
+' `text`; the chapter stays read-only until it is in.
+function start_summary(text)
     reply = 300
     p = packet.summary(g.story, g.draft.path, g.draft.number, text, model.context(g.cfg) - reply, reply)
     failed = start_request(p)
@@ -1057,7 +1158,11 @@ function finish_draft(note)
         finish_summary(failed)
         return nothing
     end if
-    tell("Drafted chapter " + g.draft.number + "; writing its summary.")
+    if g.current = g.draft.path then
+        writer.set("prose", "read_only", true)
+    end if
+    busy_marks()
+    tell(g.draft.done + " chapter " + g.draft.number + "; writing its summary.")
     return nothing
 end function
 
@@ -1076,7 +1181,7 @@ function finish_summary(note)
     reread()
     writer.select("parts", row_of(path))
     reload_current(path)
-    said = "Drafted chapter " + g.draft.number + ": " + string(story.words(read(file))) + " words. The text it had is kept as " + g.draft.kept + "."
+    said = g.draft.done + " chapter " + g.draft.number + ": " + string(story.words(read(file))) + " words. The text it had is kept as " + g.draft.kept + "."
     if note = "stopped" then
         said = said + " The summary was stopped."
     else if note != "" then
@@ -1195,6 +1300,7 @@ function analyse()
         end for
         writer.highlight_text("prose", ranges)
     end if
+    load_items()
     drew = writer.refresh("matches")
     drew = writer.refresh("measures")
     writer.invoke("matches", "fit_columns")
@@ -1209,6 +1315,260 @@ function go_to_match(at)
     end if
     f = g.matches[at]
     writer.select_text("prose", f.line, f.column, f.line2, f.column2)
+    return nothing
+end function
+
+' ---------------------------------------------------------------- critique and revise
+
+' The chapter in the editor, if it is one: { path, number, title } or unknown.
+function current_chapter()
+    if g.current = "" or not starts_with(g.current, "chapters/") then
+        return unknown
+    end if
+    for each c in g.story.chapters
+        if c.path = g.current then
+            return { path: c.path, number: c.number, title: c.title }
+        end if
+    end for
+    return unknown
+end function
+
+' The current chapter's critique items, in the Items table.
+function load_items()
+    while count(item_rows) > 0
+        remove(item_rows, count(item_rows) - 1)
+    end while
+    g.items = []
+    c = current_chapter()
+    if not is_unknown(c) then
+        file = join_path(g.folder, critique.file_for(c.path))
+        if exists(file) then
+            g.items = critique.read_items(read(file))
+        end if
+    end if
+    for each it in g.items
+        append(item_rows, { mark: ("✓" if it.on else ""), name: it.name })
+    end for
+    drew = writer.refresh("items")
+    if is_unknown(c) then
+        writer.set("item_view", "text", "")
+    else if count(g.items) = 0 then
+        writer.set("item_view", "text", "*No critique of chapter " + c.number + " yet: Critique asks the model for one.*")
+    else
+        n = 0
+        for each it in g.items
+            if it.on then
+                n = n + 1
+            end if
+        end for
+        writer.set("item_view", "text", "*" + string(count(g.items)) + " items, " + string(n) + " ticked. Choose one to read it; Tick / untick (or a double-click) marks it to revise with.*")
+    end if
+    return nothing
+end function
+
+function show_item()
+    at = writer.selected("items")
+    if is_unknown(at) or at >= count(g.items) then
+        return nothing
+    end if
+    it = g.items[at]
+    writer.set("item_view", "text", ("✓ " if it.on else "") + "**" + it.name + "**" + chr(10) + chr(10) + it.text)
+    return nothing
+end function
+
+' Flip the chosen item's box in the critique file.
+function tick_item()
+    at = writer.selected("items")
+    c = current_chapter()
+    if is_unknown(at) or at >= count(g.items) or is_unknown(c) then
+        tell("Choose a critique item to tick.")
+        return nothing
+    end if
+    file = join_path(g.folder, critique.file_for(c.path))
+    done = write({file}file, critique.toggle(read(file), g.items[at].line))
+    load_items()
+    writer.select("items", at)
+    show_item()
+    return nothing
+end function
+
+' Ask the model to critique the chapter in the editor (design §2.5).
+function critique_chapter()
+    if g.talk.busy then
+        tell("A request is already running; Stop ends it.")
+        return nothing
+    end if
+    c = current_chapter()
+    if is_unknown(c) then
+        tell("Choose a chapter to critique.")
+        return nothing
+    end if
+    if story.words(writer.read("prose")) = 0 then
+        tell("Chapter " + c.number + " has no prose to critique yet.")
+        return nothing
+    end if
+    keep_current()
+    reply = 1200
+    p = packet.critique(g.story, c.number, g.unsaved, model.context(g.cfg) - reply, reply)
+    if not p.fits then
+        show_packet(p)
+        tell("The critique's packet is too big for " + model.label(g.cfg) + ", even cut back: see the Packet tab.")
+        return nothing
+    end if
+    g.crit = { path: c.path, number: c.number, title: c.title, file: critique.file_for(c.path) }
+    failed = start_request(p)
+    if failed != "" then
+        tell(failed)
+        return nothing
+    end if
+    writer.set("crit_tabs", "index", 0)
+    busy_marks()
+    packet_if_shown()
+    tell("Critiquing chapter " + c.number + ".")
+    return nothing
+end function
+
+function finish_critique(note)
+    if note != "" then
+        load_items()
+        tell(("Stopped" if note = "stopped" else "The critique failed: " + note) + "; the chapter's critique is as it was.")
+        return nothing
+    end if
+    found = style.suggestions(g.talk.text)
+    if count(found) = 0 then
+        writer.set("item_view", "text", "*The answer named no points in the form asked for, so nothing was written. It said:*" + chr(10) + chr(10) + g.talk.text)
+        tell("The model's answer had no points in the form - **Name**: text; nothing was written.")
+        return nothing
+    end if
+    file = join_path(g.folder, g.crit.file)
+    kept = ""
+    if exists(file) then
+        kept = story.keep(g.folder, g.crit.file, read(file))
+    end if
+    made = make_dir(directory_name(file), { parents: true })
+    matches = g.matches if g.current = g.crit.path else []
+    done = write({file}file, critique.items_file(g.crit.number, g.crit.title, g.talk.label, mid(string(now()), 0, 10), found, matches))
+    load_items()
+    tell("Critiqued chapter " + g.crit.number + ": " + string(count(found)) + " points" + (" and " + string(count(matches)) + " pattern matches" if count(matches) > 0 else "") + ", in " + g.crit.file + ". Tick the ones to act on, then Revise." + (" The last critique is kept as " + kept + "." if kept != "" else ""))
+    return nothing
+end function
+
+' Revise the chapter with its ticked items (design §2.6). The revision
+' arrives in the editor as an unsaved edit: Compare shows what changed,
+' Save keeps it (the text it replaces going to .history), Discard drops it.
+function revise_chapter()
+    if g.talk.busy then
+        tell("A request is already running; Stop ends it.")
+        return nothing
+    end if
+    c = current_chapter()
+    if is_unknown(c) then
+        tell("Choose a chapter to revise.")
+        return nothing
+    end if
+    ticked = []
+    for each it in g.items
+        if it.on then
+            ticked = append(ticked, it)
+        end if
+    end for
+    if count(ticked) = 0 then
+        tell("Tick the critique items to revise with first.")
+        return nothing
+    end if
+    if is_unsaved(c.path) then
+        tell("Save or discard the edits to " + c.path + " first: the revision is made from the saved text.")
+        return nothing
+    end if
+    old = read(join_path(g.folder, c.path))
+    words = story.words(old)
+    reply = max([g.cfg.reply_tokens, words * 2])
+    p = packet.revise(g.story, c.number, ticked, words, g.unsaved, model.context(g.cfg) - reply, reply)
+    if not p.fits then
+        show_packet(p)
+        tell("The revision's packet is too big for " + model.label(g.cfg) + ", even cut back: see the Packet tab.")
+        return nothing
+    end if
+    g.draft = { path: c.path, number: c.number, old: old, words: words, kept: "", done: "Revised" }
+    failed = start_request(p)
+    if failed != "" then
+        g.draft.path = ""
+        tell(failed)
+        return nothing
+    end if
+    writer.set("prose", "read_only", true)
+    progress()
+    busy_marks()
+    packet_if_shown()
+    tell("Revising chapter " + c.number + " with " + string(count(ticked)) + " item" + ("" if count(ticked) = 1 else "s") + ".")
+    return nothing
+end function
+
+function finish_revise(note)
+    path = g.draft.path
+    body = clean_draft(g.talk.text)
+    if note = "" and body = "" then
+        note = "the model sent no prose"
+    end if
+    g.draft.path = ""
+    if note != "" then
+        reload_current(path)
+        tell(("Stopped" if note = "stopped" else "The revision failed: " + note) + "; chapter " + g.draft.number + " is as it was.")
+        return nothing
+    end if
+    text = story.with_body(g.draft.old, body, { status: "revised", words: string(story.words(body)) })
+    g.revision = { path: path, number: g.draft.number }
+    if g.current = path then
+        writer.set("prose", "read_only", false)
+        ' Written as an edit, so the editor holds it unsaved.
+        writer.write("prose", text)
+        keep_current()
+        update_marks()
+        analyse()
+        show_compare()
+    else
+        g.unsaved = append(g.unsaved, { path: path, text: text })
+        update_marks()
+    end if
+    tell("Revised chapter " + g.draft.number + ". Compare shows what changed; Save keeps the revision (the saved text going to .history), Discard puts the saved text back.")
+    return nothing
+end function
+
+' The editor's text against the saved file, in the preview pane: struck
+' through what goes, in bold what comes.
+function show_compare()
+    if g.current = "" then
+        tell("Choose a file to compare.")
+        return nothing
+    end if
+    d = critique.differences(story.body(g.disk), story.body(writer.read("prose")))
+    head = "*Against the saved text: " + string(d.changed) + " paragraph" + ("" if d.changed = 1 else "s") + " changed, " + string(d.added) + " added, " + string(d.removed) + " removed, " + string(d.kept) + " the same. Edit goes back to the text.*"
+    g.previewing = true
+    g.comparing = true
+    writer.set("preview", "text", head + chr(10) + chr(10) + d.markdown)
+    writer.set("prose", "visible", false)
+    writer.set("preview", "visible", true)
+    writer.set("toggle", "text", "Edit")
+    return nothing
+end function
+
+' Put the saved text back over a revision (or any edit) in the editor.
+function discard_revision()
+    if g.current = "" or not is_unsaved(g.current) then
+        tell("There is nothing unsaved to discard.")
+        return nothing
+    end if
+    writer.write("prose", g.disk)
+    keep_current()
+    if g.revision.path = g.current then
+        g.revision = { path: "", number: "" }
+    end if
+    if g.previewing then
+        toggle_preview()
+    end if
+    update_marks()
+    analyse()
+    tell("Discarded; " + g.current + " is as saved.")
     return nothing
 end function
 
@@ -1526,6 +1886,10 @@ function show_packet(p)
         what = "Summarising chapter " + g.draft.number
     else if p.kind = "study" then
         what = "Studying " + g.studying.name
+    else if p.kind = "critique" then
+        what = "Critiquing chapter " + g.crit.number
+    else if p.kind = "revise" then
+        what = "Revising chapter " + g.draft.number
     end if
     head = what + ", to " + model.label(g.cfg) + ": " + packet.size_line(p) + "."
     for each c in p.cut
@@ -1791,6 +2155,67 @@ function self_test(here)
     g.cfg.mock_answers = ""
     writer.set("side", "index", 0)
 
+    print "-- critique chapter 2, with the mock"
+    g.cfg.mock_answers = join_path(here, "../tests/fixtures/mock")
+    writer.set("side", "index", 3)
+    writer.select("parts", row_of("chapters/02-nobody-believes-her.md"))
+    print "items:      " + string(count(item_rows)) + "; " + writer.read("item_view", "shown_text")
+    writer.invoke("revise_btn", "press")
+    print "revise:     " + writer.read("msg")
+    writer.invoke("critique_btn", "press")
+    print "model:      " + writer.read("model") + ", critique on " + string(writer.read("critique_btn", "enabled"))
+    wait until not g.talk.busy for 10 seconds
+    print "says:       " + writer.read("msg")
+    for i = 0 to count(item_rows) - 1
+        print "  [" + writer.cell("items", i, "mark") + "] " + writer.cell("items", i, "name")
+    end for
+    print "file:       " + string(exists(join_path(demo, "critiques/02-nobody-believes-her.md"))) + ", tree unchanged " + string(is_unknown(row_of("critiques/02-nobody-believes-her.md")))
+    writer.select("items", 2)
+    print "item:       " + first_line(writer.read("item_view", "shown_text"))
+    writer.invoke("tick", "press")
+    writer.select("items", 0)
+    writer.invoke("tick", "press")
+    writer.select("items", 5)
+    writer.invoke("tick", "press")
+    writer.invoke("tick", "press")
+    print "ticked:     " + writer.cell("items", 0, "mark") + writer.cell("items", 1, "mark") + writer.cell("items", 2, "mark") + writer.cell("items", 5, "mark") + "; " + string(count(critique.read_items(read(join_path(demo, "critiques/02-nobody-believes-her.md")))))
+    for each line in split(read(join_path(demo, "critiques/02-nobody-believes-her.md")), chr(10))
+        if starts_with(line, "- [x]") then
+            print "  | " + mid(line, 0, 60) + "..."
+        end if
+    end for
+
+    print "-- revise with the ticked items"
+    before = read(join_path(demo, "chapters/02-nobody-believes-her.md"))
+    writer.invoke("revise_btn", "press")
+    print "model:      " + writer.read("model") + ", read only " + string(writer.read("prose", "read_only"))
+    wait until not g.talk.busy for 10 seconds
+    print "says:       " + writer.read("msg")
+    print "shows:      " + writer.read("file_label") + ", title " + writer.read("writer", "title") + ", disk untouched " + string(read(join_path(demo, "chapters/02-nobody-believes-her.md")) = before)
+    print "compare:    preview " + string(writer.read("preview", "visible")) + ", button " + writer.read("toggle", "text")
+    shown = writer.read("preview", "shown_text")
+    print "  " + first_line(shown)
+    print "  struck and new: " + string(find(writer.read("preview", "text"), "~~A shiver ran down her spine as~~") != nothing) + " " + string(find(writer.read("preview", "text"), "**She counted the seconds before**") != nothing)
+    writer.invoke("toggle", "press")
+    print "edit:       memo shown " + string(writer.read("prose", "visible")) + ", status " + string(find(writer.read("prose"), "status: revised") != nothing)
+
+    print "-- discard it, then revise again and keep it"
+    writer.invoke("discard_btn", "press")
+    print "says:       " + writer.read("msg")
+    print "shows:      " + writer.read("file_label") + ", as saved " + string(writer.read("prose") = before)
+    writer.invoke("act_revise", "press")
+    wait until not g.talk.busy for 10 seconds
+    writer.invoke("act_save", "press")
+    print "saving:     " + writer.read("model")
+    wait until g.draft.path = "" for 10 seconds
+    print "says:       " + masked(writer.read("msg"))
+    print "disk:       revised " + string(find(read(join_path(demo, "chapters/02-nobody-believes-her.md")), "She counted the seconds") != nothing) + ", status " + g.story.chapters[1].fields.status
+    v = story.versions(demo, "chapters/02-nobody-believes-her.md")
+    print "kept:       " + string(count(v)) + " versions, newest the text before " + string(read(join_path(demo, v[0])) = before)
+    print "patterns:   " + writer.read("crit_head")
+    g.cfg.mock_answers = ""
+    writer.set("side", "index", 0)
+
     print "-- the style library"
     writer.set("side", "index", 4)
     print "tab:        " + writer.tabs("side")[writer.read("side", "index")]
@@ -1960,6 +2385,32 @@ function live_test(here, provider, mode, args_author)
         end if
         return work
     end if
+    if mode = "--revise" then
+        ' Chapter 2 as the fixture draft (habits and all), critiqued, its
+        ' first three points ticked, and revised.
+        target = join_path(demo, "chapters/02-nobody-believes-her.md")
+        done = write({file}target, story.with_body(read(target), read(join_path(here, "../tests/fixtures/mock/draft.md")), { status: "drafted" }))
+        reread()
+        writer.select("parts", row_of("chapters/02-nobody-believes-her.md"))
+        writer.set("side", "index", 3)
+        critique_chapter()
+        wait until not g.talk.busy for 900 seconds
+        print "critiqued:  " + string(round(monotonic() - started, 1)) + " s; " + writer.read("msg")
+        for each it in g.items
+            print "  - " + it.name + ": " + it.text
+        end for
+        for i = 0 to min([2, count(g.items) - 1])
+            writer.select("items", i)
+            tick_item()
+        end for
+        started = monotonic()
+        revise_chapter()
+        wait until not g.talk.busy for 900 seconds
+        print "revised:    " + string(round(monotonic() - started, 1)) + " s; " + writer.read("msg")
+        print "---"
+        print critique.differences(story.body(g.disk), story.body(writer.read("prose"))).markdown
+        return work
+    end if
     if mode = "--draft" then
         writer.set("side", "index", 3)
         draft_chapter()
@@ -2097,7 +2548,9 @@ program main(args)
           cfg: model.defaults(), chat: [], chat_md: "", packet: {}, testing: false, asking: false,
           talk: { busy: false, provider: "", label: "", started: 0, shown: -1,
                   text: "", handle: unknown, child: unknown, id: -1, kind: "chat" },
-          draft: { path: "", number: "", old: "", words: 0, kept: "" }, matches: [],
+          draft: { path: "", number: "", old: "", words: 0, kept: "", done: "" }, matches: [],
+          crit: { path: "", number: "", file: "" }, items: [], revision: { path: "", number: "" },
+          comparing: false,
           lib: "", examples: join_path(here, "../examples/style"), authors: [],
           studying: { name: "", slug: "" },
           tmp: string(temp_dir()) }
@@ -2107,6 +2560,7 @@ program main(args)
     match_rows = []
     measure_rows = []
     author_rows = []
+    item_rows = []
     g.lib = default(env("SCIFI_STYLE"), join_path(g.stories, ".style"))
 
     if not ui.can_display() then

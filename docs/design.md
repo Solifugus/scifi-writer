@@ -74,6 +74,7 @@ Stories live outside this repository, in a stories folder the author chooses
 	characters/<name>.md      (optional)
 	settings/<name>.md        places, technology, history (optional)
 	chapters/<nn>-<slug>.md   the prose, one file per chapter
+	critiques/<nn>-<slug>.md  a chapter's critique items, a checklist (optional)
 	notes/                    anything else; never sent unless asked
 	.history/                 previous versions, kept before every AI change
 	build/                    compiled output
@@ -127,6 +128,21 @@ tell, avoid clichés, realistic implications, consistent POV, dialogue balance).
 form, one level of nesting, `#` comments. gBASIC has no YAML reader, so the
 story core carries a parser for exactly this subset and refuses anything
 outside it by line number, rather than guessing (§9).
+
+**`critiques/<nn>-<slug>.md`** is a chapter's critique: who made it and when
+in its frontmatter, then one item per line, `- [ ] **Name**: what is wrong and
+how to fix it`. The model's points come first, then one item per pattern match,
+so a habit is revised away like any other point. Ticking an item (in the
+Critique tab or any editor) marks it for the next revision. Critiquing again
+keeps the previous critique under `.history/`.
+
+**A revision** arrives in the editor as an unsaved edit of the chapter, marked
+`status: revised`. Compare shows it against the saved text in the preview,
+paragraph by paragraph and, within a changed paragraph, word by word: struck
+through what goes, in bold what comes. Save keeps it (the text it replaces goes
+to `.history/` first, and its summary is written again); Discard puts the saved
+text back; or the author edits it first. Chapters are sent to the model as
+their prose, without their frontmatter.
 
 **`.history/`** holds `<file>/<timestamp>.md`, one per AI change, written
 before the change. Nothing in it is ever sent to a model.

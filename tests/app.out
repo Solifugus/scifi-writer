@@ -87,18 +87,18 @@ send on:    true, stop on false
   | 
   | **Mock**:
   | 
-  | This is the mock model, which answers without reading. You asked: “Does chapter 2 move too fast?” The packet held 10 parts, about 990 tokens: instructions, story.md, rules.md, plot.md, characters/ada.md, settings/observatory.md, chapters/01-the-signal.md, chapters/02-nobody-believes-her.md, chapters/03-the-answer.md, the question.
+  | This is the mock model, which answers without reading. You asked: “Does chapter 2 move too fast?” The packet held 10 parts, about 905 tokens: instructions, story.md, rules.md, plot.md, characters/ada.md, settings/observatory.md, chapters/01-the-signal.md, chapters/02-nobody-believes-her.md, chapters/03-the-answer.md, the question.
 -- the packet for the next question
 tab:        Packet
-head:       Chat, to Mock: 4,305 characters, about 1,077 tokens of 7,168.
+head:       Chat, to Mock: 3,965 characters, about 992 tokens of 7,168.
   instructions · what the model is asked to be · 361
   story.md · whole · 633
   rules.md · 7 ticked rules · 384
   plot.md · whole · 503
   characters/ada.md · named in chapter 2's beats · 702
   settings/observatory.md · whole; the beats do not name it · 446
-  chapters/01-the-signal.md · whole, the chapter before · 603
-  chapters/02-nobody-believes-her.md · whole, the chapter in view · 200
+  chapters/01-the-signal.md · whole, the chapter before · 386
+  chapters/02-nobody-believes-her.md · whole, the chapter in view · 77
   chapters/03-the-answer.md · nothing written yet · 82
   the conversation · 2 earlier messages · 361
   the question · as typed · 14
@@ -115,18 +115,18 @@ head:       Chat, to Mock: 4,305 characters, about 1,077 tokens of 7,168.
   ===== assistant =====
   ===== user =====
 text:       read only true, ends with the question true
-chapter 1:  Chat, to Mock: 4,188 characters, about 1,047 tokens of 7,168.
-chapter 3:  Chat, to Mock: 4,375 characters, about 1,094 tokens of 7,168.
-typed:      Chat, to Mock: 4,384 characters, about 1,096 tokens of 7,168.
+chapter 1:  Chat, to Mock: 3,971 characters, about 993 tokens of 7,168.
+chapter 3:  Chat, to Mock: 3,921 characters, about 981 tokens of 7,168.
+typed:      Chat, to Mock: 3,930 characters, about 983 tokens of 7,168.
 -- the second question carries the first exchange
 turns:      4
-packet:     Chat, to Mock: 4,729 characters, about 1,183 tokens of 7,168.
-last:       This is the mock model, which answers without reading. You asked: “And chapter 3? Tell me.” The packet held 11 parts, about 1096 tokens: instructions, story.md, rules.md, plot.md, characters/ada.md, settings/observatory.md, chapters/01-the-signal.md, chapters/02-nobody-believes-her.md, chapters/03-the-answer.md, the conversation, the question.
+packet:     Chat, to Mock: 4,274 characters, about 1,069 tokens of 7,168.
+last:       This is the mock model, which answers without reading. You asked: “And chapter 3? Tell me.” The packet held 11 parts, about 983 tokens: instructions, story.md, rules.md, plot.md, characters/ada.md, settings/observatory.md, chapters/01-the-signal.md, chapters/02-nobody-believes-her.md, chapters/03-the-answer.md, the conversation, the question.
 -- stop an answer halfway
 model:      Mock · idle, says Stopped.
 kept:       stopped, partial true
 -- a packet too big for the model
-packet:     Chat, to Mock: 3,023 characters, about 756 tokens of 300: too big to send, even cut back.
+packet:     Chat, to Mock: 2,909 characters, about 728 tokens of 300: too big to send, even cut back.
 Cut: settings/observatory.md left out: the beats do not name it.
 Cut: chapters/01-the-signal.md cut back to its summary.
 Cut: chapters/02-nobody-believes-her.md cut back to its summary.
@@ -135,7 +135,7 @@ says:       The packet is too big for Mock, even cut back: see the Packet tab.
 busy:       false, turns 6
 -- choose a model
 model:      Claude Code · idle, checked ["use_claude"]
-packet:     Chat, to Claude Code: 4,774 characters, about 1,194 tokens of 198,976.
+packet:     Chat, to Claude Code: 4,319 characters, about 1,080 tokens of 198,976.
 model:      Ollama · mistral-nemo · idle, checked ["use_ollama"]
 model:      Mock · idle, checked ["use_mock"]
 -- a new conversation
@@ -186,6 +186,41 @@ says:       Stopped; chapter 3 is as it was.
 as it was:  memo true, disk true, editable true, kept 0
 -- drafting needs a chapter
 says:       Choose a chapter in the tree to draft.
+-- critique chapter 2, with the mock
+items:      0; No critique of chapter 2 yet: Critique asks the model for one.
+revise:     Tick the critique items to revise with first.
+model:      Mock · critiquing chapter 2, 0 s, critique on false
+says:       Critiqued chapter 2: 4 points and 5 pattern matches, in critiques/02-nobody-believes-her.md. Tick the ones to act on, then Revise.
+  [] The closure letter is seen too late
+  [] Halvorsen's reason is thin
+  [] The shiver
+  [] Ending on a resolve
+  [] Pattern: "Not X but Y" turns
+  [] Pattern: A shiver down the spine
+  [] Pattern: Eyes widening
+  [] Pattern: Couldn't help but
+  [] Pattern: A chapter that ends on a one-sentence paragraph
+file:       true, tree unchanged true
+item:       The shiver
+ticked:     ✓✓; 9
+  | - [x] **The closure letter is seen too late**: The plot puts...
+  | - [x] **The shiver**: The shiver down her spine tells her fe...
+-- revise with the ticked items
+model:      Mock · revising chapter 2, 0 s, read only true
+says:       Revised chapter 2. Compare shows what changed; Save keeps the revision (the saved text going to .history), Discard puts the saved text back.
+shows:      chapters/02-nobody-believes-her.md •, title scifi-writer — The Signal •, disk untouched true
+compare:    preview true, button Edit
+  Against the saved text: 3 paragraphs changed, 0 added, 0 removed, 7 the same. Edit goes back to the text.
+  struck and new: true true
+edit:       memo shown true, status true
+-- discard it, then revise again and keep it
+says:       Discarded; chapters/02-nobody-believes-her.md is as saved.
+shows:      chapters/02-nobody-believes-her.md, as saved true
+saving:     Mock · summarising chapter 2, 0 s
+says:       Revised chapter 2: 170 words. The text it had is kept as .history/chapters/02-nobody-believes-her.md/<when>-1.md.
+disk:       revised true, status revised
+kept:       2 versions, newest the text before true
+patterns:   02-nobody-believes-her.md: 3 pattern matches, checked against the default patterns.
 -- the style library
 tab:        Style
 head:       The style library at <lib> is empty: Style > Install the starter excerpts, or put passages in sources/<author>/.
@@ -218,7 +253,7 @@ shows:      style.md
     Carrow Hill Observatory
   Chapters
     1 The Signal · drafted
-    2 Nobody Believes Her · drafted
+    2 Nobody Believes Her · revised
     3 The Answer · planned
   Notes
     ideas
@@ -261,9 +296,9 @@ part:       style.md · 2 traits and 4 targets, by description
   > - Give each character a voice of their own.
 no author:  true
 -- the draft against its targets
-  Sentence length: 6.3 words, spread 3.4 | length 19 to 26: below ⚠; spread at least 12: below ⚠
-  Dialogue: 27.8% of words, 8 lines of 5.5 words | share 0 to 12: above ⚠
-  Adverbs: 25.3 per 1,000 words: barely, finally, quietly, slowly | per 1,000 at most 30: within
+  Sentence length: 6.7 words, spread 3.8 | length 19 to 26: below ⚠; spread at least 12: below ⚠
+  Dialogue: 32.9% of words, 8 lines of 7.1 words | share 0 to 12: above ⚠
+  Adverbs: 5.8 per 1,000 words: quietly | per 1,000 at most 30: within
 -- edit an author's traits
 shows:      <lib>/traits/h-g-wells.md, says Editing H. G. Wells's traits; Save keeps them.
 marked:     <lib>/traits/h-g-wells.md •

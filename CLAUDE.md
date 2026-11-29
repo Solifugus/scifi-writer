@@ -60,6 +60,10 @@ either way.
   truncates.
 - `unique(xs)` and `reverse(xs)` CHANGE `xs` as well as returning; `sort`
   does not. Write `unique(sort(xs))`. `insert`/`remove` change it too.
+- A table cannot be a checklist (`to edit` loses a tick's type, has no
+  `changed`, cannot be set from a test): checklists are Markdown files
+  (`critiques/`, `rules.md`, `style.md`) shown in `to show` tables and
+  flipped by a button. `use` is reserved too.
 - A `tree` cannot be left with no row chosen (`select(..., unknown)`
   raises), so a file shown that is not in the tree (a library traits file,
   an absolute path in `g.current`) leaves the tree's row as it was.

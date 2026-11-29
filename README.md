@@ -14,7 +14,7 @@ without being shown to you first.
 - [docs/findings.md](docs/findings.md) — what building this in gBASIC cost,
   for improving gBASIC.
 
-Status: stage 5 of the design (§10) is done. The window opens a story folder
+Status: stage 6 of the design (§10) is done. The window opens a story folder
 or starts a new one from `templates/`, reads the whole story into records,
 and lists its parts in a tree: chapters come from the plot and the chapter
 files together, each with its status, and a chapter the plot names but no
@@ -55,8 +55,15 @@ traits to a story's `style.md` to be ticked, and sets its targets from their
 measures; a draft is sent the ticked traits' descriptions and the targets,
 never an author's name or a passage, and the Critique tab shows the draft's
 measures against the targets. Passages you paste in from books you own stay in
-that folder: never committed, shipped, or sent with a draft. Critique and
-revise is the next stage.
+that folder: never committed, shipped, or sent with a draft.
+
+Critique (in the Critique tab, or the Chapter menu) has the model weigh the
+chapter against its beats, people, earlier chapters, rules and style, as
+separate points in `critiques/<chapter>.md`, with the pattern matches as points
+of their own. Tick the ones to act on and Revise: the revision arrives as an
+unsaved edit, Compare shows what changed word by word, and Save keeps it (the
+old text going to `.history/`) or Discard drops it. Compiling the book is the
+next stage.
 
     make run                          start it
     make run STORY=examples/stories/the-signal
@@ -68,6 +75,8 @@ revise is the next stage.
     make drafts                       chapter 2 of the demo drafted live by
                                       each model, for comparing them
     make studies                      H. G. Wells studied live by each model
+    make revisions                    a draft critiqued and revised live by
+                                      each model
 
 ## License
 

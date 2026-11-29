@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-gBASIC-exception
 
-.PHONY: run test check spikes drafts studies
+.PHONY: run test check spikes drafts studies revisions
 
 # The application. A story folder may follow: make run STORY=~/stories/x
 run:
@@ -34,3 +34,9 @@ drafts:
 studies:
 	QT_QPA_PLATFORM=offscreen gbasic src/scifi_writer.bas --live ollama --study
 	QT_QPA_PLATFORM=offscreen gbasic src/scifi_writer.bas --live claude-code --study
+
+# The fixture draft of chapter 2 critiqued, its first three points ticked,
+# and revised, live by each model: the points and the changes, compared.
+revisions:
+	QT_QPA_PLATFORM=offscreen gbasic src/scifi_writer.bas --live ollama --revise
+	QT_QPA_PLATFORM=offscreen gbasic src/scifi_writer.bas --live claude-code --revise

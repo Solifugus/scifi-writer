@@ -2,14 +2,14 @@
   demo, 6000 words over 3 chapters: 2000
   long, no target: 1500
 == the draft packet for chapter 2
-  size: 4,055 characters, about 1,014 tokens of 4,000, reply 4000
+  size: 3,838 characters, about 960 tokens of 4,000, reply 4000
   instructions · what the model is asked to be · 581
   story.md · whole · 614
   rules.md · 7 ticked rules · 384
   plot.md · whole · 503
   characters/ada.md · named in chapter 2's beats · 702
   settings/observatory.md · whole; the beats do not name it · 446
-  chapters/01-the-signal.md · whole, the chapter before · 570
+  chapters/01-the-signal.md · whole, the chapter before · 353
   the question · as typed · 243
   > Write chapter 2, “Nobody Believes Her”, in about 2,000 words. Its beats, in order:
   > 
@@ -17,18 +17,18 @@
   > - Halvorsen calls it a feedback loop in her own equipment and tells her to stop.
   invents nothing: true
 == a chapter with prose already is sent, to be replaced
-  size: 4,174 characters, about 1,044 tokens of 4,000, reply 4000
+  size: 3,957 characters, about 990 tokens of 4,000, reply 4000
   instructions · what the model is asked to be · 581
   story.md · whole · 614
   rules.md · 7 ticked rules · 384
   plot.md · whole · 503
   characters/ada.md · named in chapter 1's beats · 702
   settings/observatory.md · whole; the beats do not name it · 446
-  chapters/01-the-signal.md · as it stands; the draft replaces it · 580
+  chapters/01-the-signal.md · as it stands; the draft replaces it · 363
   chapters/02-nobody-believes-her.md · nothing written yet · 91
   the question · as typed · 259
 == the long story's chapter 5, squeezed
-  size: 1,841 characters, about 461 tokens of 600, cut back to fit, reply 3000
+  size: 2,317 characters, about 580 tokens of 600, cut back to fit, reply 3000
   instructions · what the model is asked to be · 581
   story.md · whole · 147
   rules.md · 1 ticked rule · 73
@@ -38,11 +38,10 @@
   chapters/01-arrival.md · summary · 82
   chapters/02-the-lamp.md · summary · 80
   chapters/03-a-ship.md · first paragraph (it has no summary) · 151
-  chapters/04-the-keepers-log.md · summary · 74
+  chapters/04-the-keepers-log.md · whole, the chapter before · 550
   the question · as typed · 110
   cut: characters/tomas.md left out: the beats do not name it
   cut: chapters/03-a-ship.md cut back to its summary
-  cut: chapters/04-the-keepers-log.md cut back to its summary
 == the summary packet
   size: 1,260 characters, about 315 tokens of 4,000, reply 300
   instructions · what the model is asked to be · 185

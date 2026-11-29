@@ -5,34 +5,34 @@
   Nobody at all. -> []
   paragraphs of chapter 1: 2
 == chat, no chapter in view
-  size: 3,669 characters, about 918 tokens of 7,000
+  size: 3,329 characters, about 833 tokens of 7,000
   instructions · what the model is asked to be · 303
   story.md · whole · 614
   rules.md · 7 ticked rules · 384
   plot.md · whole · 503
   characters/ada.md · whole · 681
   settings/observatory.md · whole · 420
-  chapters/01-the-signal.md · whole · 550
-  chapters/02-nobody-believes-her.md · whole · 179
+  chapters/01-the-signal.md · whole · 333
+  chapters/02-nobody-believes-her.md · whole · 56
   the question · as typed · 21
   messages: 1, last user: Does the ending land?
 == chat about chapter 2, with an unsaved edit and a conversation
-  size: 3,419 characters, about 855 tokens of 7,000
+  size: 3,269 characters, about 818 tokens of 7,000
   instructions · what the model is asked to be · 361
   story.md · whole · 614
   rules.md · 7 ticked rules · 384
   plot.md · whole · 503
   characters/ada.md · named in chapter 2's beats · 702
   settings/observatory.md · whole; the beats do not name it · 446
-  chapters/01-the-signal.md · whole, the chapter before · 115
-  chapters/02-nobody-believes-her.md · whole, the chapter in view · 200
+  chapters/01-the-signal.md · whole, the chapter before · 88
+  chapters/02-nobody-believes-her.md · whole, the chapter in view · 77
   the conversation · 2 earlier messages · 51
   the question · as typed · 29
   edit sent: true
   looking at: true
   roles: user, assistant, user
 == the long story, chapter 5 in view
-  size: 2,429 characters, about 608 tokens of 7,000
+  size: 2,339 characters, about 585 tokens of 7,000
   instructions · what the model is asked to be · 349
   story.md · whole · 147
   rules.md · 1 ticked rule · 73
@@ -43,12 +43,12 @@
   chapters/01-arrival.md · summary · 82
   chapters/02-the-lamp.md · summary · 80
   chapters/03-a-ship.md · first and last paragraphs · 386
-  chapters/04-the-keepers-log.md · whole, the chapter before · 640
+  chapters/04-the-keepers-log.md · whole, the chapter before · 550
   the question · as typed · 23
   ends: true
 == the long story, no chapter in view, cut to fit
-  whole: 3,551 characters, about 888 tokens of 100,000
-  size: 3,065 characters, about 767 tokens of 788, cut back to fit
+  whole: 3,209 characters, about 803 tokens of 100,000
+  size: 2,377 characters, about 595 tokens of 703, cut back to fit
   instructions · what the model is asked to be · 303
   story.md · whole · 147
   rules.md · 1 ticked rule · 73
@@ -57,12 +57,13 @@
   characters/wren.md · whole · 69
   settings/tower.md · whole · 99
   chapters/01-arrival.md · summary · 82
-  chapters/02-the-lamp.md · whole · 618
-  chapters/03-a-ship.md · whole · 581
-  chapters/04-the-keepers-log.md · whole · 620
+  chapters/02-the-lamp.md · summary · 80
+  chapters/03-a-ship.md · whole · 521
+  chapters/04-the-keepers-log.md · whole · 530
   the conversation · 2 earlier messages · 51
   the question · as typed · 9
   cut: chapters/01-arrival.md cut back to its summary
+  cut: chapters/02-the-lamp.md cut back to its summary
   size: 1,500 characters, about 375 tokens of 300: too big to send, even cut back
   instructions · what the model is asked to be · 303
   story.md · whole · 147
@@ -129,6 +130,6 @@
   in 100000-byte reads: 3 pieces: She counts things. | result She counts things., error false
   error: Not logged in, error true, pieces 0
 == the mock
-  This is the mock model, which answers without reading. You asked: “Does chapter 2 move too fast?” The packet held 9 parts, about 956 tokens: instructions, story.md, rules.md, plot.md, characters/ada.md, settings/observatory.md, chapters/01-the-signal.md, chapters/02-nobody-believes-her.md, the question.
+  This is the mock model, which answers without reading. You asked: “Does chapter 2 move too fast?” The packet held 9 parts, about 871 tokens: instructions, story.md, rules.md, plot.md, characters/ada.md, settings/observatory.md, chapters/01-the-signal.md, chapters/02-nobody-believes-her.md, the question.
   35 pieces, rejoined true, first [This ]
   from a file: Chapter 2 moves quickly: both beats are one scene, so Halvorsen's refusal lands before the reader has felt the closure letter.

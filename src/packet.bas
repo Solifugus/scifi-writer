@@ -75,6 +75,48 @@ library packet
         return p
     end function
 
+    ' A critique request: the chapter in view weighed against its beats,
+    ' the story's people, earlier chapters, rules and style, as separate
+    ' points in the form the critique file keeps.
+    function critique(s, number, unsaved, budget, reply)
+        nl = chr(10)
+        heading = story.plot_chapter(s, number)
+        title = "" if is_unknown(heading) else heading.title
+        intro = "You critique a chapter of a story for its author, against the story's plot, people, earlier chapters, rules and style." + nl + nl + "Look at whether each of the chapter's beats happens, on the page rather than in summary, and nothing the plot keeps for later happens early; at consistency with the characters, settings and earlier chapters; at pacing; at voice and point of view; and at the rules and the style." + nl + nl + "Give four to ten points, the most important first. Each is a short name, then what is wrong, where in the chapter, and what would fix it, in one or two sentences. Do not rewrite the chapter. Write them as a Markdown list and nothing else, one per line: - **Name**: what is wrong and how to fix it." + nl + nl + "The story's files follow, each under a line naming it."
+        ask = "Critique chapter " + number + (", “" + title + "”," if title != "" else "") + " against its beats:" + nl
+        if not is_unknown(heading) then
+            for each b in heading.beats
+                ask = ask + nl + "- " + b.text
+            end for
+        end if
+        p = _fit("critique", intro, _story_sections(s, number, unsaved), [], ask, budget)
+        p.reply = reply
+        return p
+    end function
+
+    ' A revision request: the chapter in view rewritten with the ticked
+    ' critique items, and nothing else changed. `items` is [ { name, text } ].
+    function revise(s, number, items, words, unsaved, budget, reply)
+        nl = chr(10)
+        heading = story.plot_chapter(s, number)
+        title = "" if is_unknown(heading) else heading.title
+        intro = "You revise a chapter of a story for its author." + nl + nl + "Make the changes asked for, and only those. Keep everything else as it is: the events, the beats, the voice, and every paragraph that needs no change, word for word. Invent no new events." + nl + nl + "Write the whole revised chapter's prose, in Markdown: no title, no heading, no notes before or after it, no list of what you changed. Mark a scene break with a line holding * * *." + nl + nl + "The story's files follow, each under a line naming it."
+        sections = []
+        for each sec in _story_sections(s, number, unsaved)
+            if sec.how = "whole, the chapter in view" then
+                sec.how = "whole, the chapter to revise"
+            end if
+            sections = append(sections, sec)
+        end for
+        ask = "Revise chapter " + number + (", “" + title + "”" if title != "" else "") + " (about " + _thousands(words) + " words), with these changes:" + nl
+        for each it in items
+            ask = ask + nl + "- " + it.name + ": " + it.text
+        end for
+        p = _fit("revise", intro, sections, [], ask, budget)
+        p.reply = reply
+        return p
+    end function
+
     ' A study request: craft traits named and described from an author's
     ' passages (design §5a). `passages` is [ { part, text } ]; those that do
     ' not fit are left out, last first.
@@ -251,7 +293,9 @@ library packet
             end if
         end for
         for each c in chapters
-            text = _text(s, c.path, unsaved)
+            ' A chapter is sent as its prose: its front matter is bookkeeping
+            ' (status, words) that a model only reports back as a fault.
+            text = story.body(_text(s, c.path, unsaved))
             sec = { part: c.path, how: "whole", text: text, level: "whole",
                     full: text, summary: _summary(c, text), ends: _ends(text) }
             if focus != "" then
