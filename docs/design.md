@@ -243,6 +243,24 @@ What a draft is sent is the traits' descriptions, never a source passage and
 never "write like" a named author: a description is what the model can
 follow, and it keeps the result from being a pastiche of one writer.
 
+**On disk.** A traits file keeps the measures in its front matter
+(`sentence_mean: 22.7`) above a readable list of them, then the described traits
+as `- **Name**: what it does and why it works`, which is also the form the model
+is asked to answer in. Studying an author again keeps the previous traits file
+under `traits/.history/`. A story's `style.md` picks traits as a checklist under
+`## Traits`, `- [x] H. G. Wells: Places named exactly`, so mixing is ticking; its
+front matter holds `pov`, `tense` and the targets, each a range (`12-18`, `8-`
+at least, `-6` at most); the rest of its body is the author's own notes on the
+voice, sent as written. A pick the library cannot resolve (an author not
+studied, a trait renamed) is a check in the Checks tab. The Style tab lists the
+library's authors and studies one, adds its traits to the story unticked, or
+sets the story's targets from its measures.
+
+**The starter set** (`examples/style/`, installed into the library from the
+Style menu): two passages each from H. G. Wells, Arthur Conan Doyle, Jack
+London, Mary Shelley and Edgar Rice Burroughs, taken from the public-domain
+texts with no transcriber's marks.
+
 **Checking.** After a draft, the measured traits are computed on it and shown
 against the targets, beside the pattern check below. A drift is shown, not
 corrected; whether to revise is the author's call.

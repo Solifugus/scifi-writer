@@ -323,3 +323,24 @@ this repository never edits it. Design context: [design.md](design.md) §9.
   warned about by `--check` (GB_DIAG_STRING_LITERAL), which is how I found
   out; the warning text says exactly what to write.
 - **Workaround:** renamed; doubled the backslashes.
+
+## 2026-11-28 — CC — while: opening a library file in the editor (stage 5)
+- **Type:** missing-feature / doc-gap
+- **Severity:** low
+- **What:** a `tree` cannot be left with no row chosen. `win.select("parts",
+  unknown)` raises "ui.select: that tree has no such row" (and -1 the same),
+  although the reference says of `win.select(table, row)` that "`unknown`
+  chooses nothing". So when the editor shows a file that is not in the tree
+  (an author's traits file from the style library), the tree goes on
+  highlighting the chapter it showed before.
+- **Workaround:** leave the tree's row; Save does not reselect it for a
+  library file, since choosing the row would switch the editor back.
+
+## 2026-11-28 — CC — while: writing the style library (stage 5)
+- **Type:** language-surprise (a good one)
+- **Severity:** low
+- **What:** `--check` noted that a library function named `compare` shadows
+  the built-in inside the library only ("unqualified calls use this
+  function, outside it they use the built-in"). Exactly the kind of quiet
+  trap an agent walks into; reported before it could bite.
+- **Workaround:** renamed it `against`.

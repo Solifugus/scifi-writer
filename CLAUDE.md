@@ -60,6 +60,12 @@ either way.
   truncates.
 - `unique(xs)` and `reverse(xs)` CHANGE `xs` as well as returning; `sort`
   does not. Write `unique(sort(xs))`. `insert`/`remove` change it too.
+- A `tree` cannot be left with no row chosen (`select(..., unknown)`
+  raises), so a file shown that is not in the tree (a library traits file,
+  an absolute path in `g.current`) leaves the tree's row as it was.
+- The style library lives outside the repository (`SCIFI_STYLE`, default
+  `<stories>/.style`); tests and `--live --study` use a temporary one.
+  Passages there may be private: never copy them into the repository.
 - A regex in a string literal doubles its backslashes: `"\\bdelve\\b"`.
   `try regex(p)` then `if error` catches a pattern that does not compile.
 - Arrays join with `concat(a, b)`, never `+`; there are no `=>` lambdas.

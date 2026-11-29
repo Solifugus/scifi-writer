@@ -258,7 +258,10 @@ library measure
                 "wobbly", "assembly", "anomaly", "monopoly", "rally", "folly",
                 "lily", "holly", "fly", "sly", "dolly", "gully", "comply",
                 "multiply", "imply", "butterfly", "daily", "weekly", "monthly",
-                "nightly", "yearly", "hourly"]
+                "nightly", "yearly", "hourly", "earthly", "worldly", "ghostly",
+                "kindly", "manly", "womanly", "beastly", "cowardly", "stately",
+                "scholarly", "heavenly", "leisurely", "sickly", "surly", "burly",
+                "grisly", "measly", "prickly", "steely", "woolly"]
     end function
 
     function _mean(xs)

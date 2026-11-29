@@ -14,7 +14,7 @@ without being shown to you first.
 - [docs/findings.md](docs/findings.md) — what building this in gBASIC cost,
   for improving gBASIC.
 
-Status: stage 4 of the design (§10) is done. The window opens a story folder
+Status: stage 5 of the design (§10) is done. The window opens a story folder
 or starts a new one from `templates/`, reads the whole story into records,
 and lists its parts in a tree: chapters come from the plot and the chapter
 files together, each with its status, and a chapter the plot names but no
@@ -44,7 +44,19 @@ Chapter > Bring back the previous version undoes it. The Critique tab checks
 the chapter against `patterns.md` (the story's, or the defaults in
 `templates/`), highlighting each match in the editor, and shows its measured
 traits: sentence and paragraph length, dialogue share, adverbs, dialogue tags,
-repeated words and phrases. The style library is the next stage.
+repeated words and phrases.
+
+The voice comes from a style library beside the stories (`~/stories/.style/`):
+passages by authors whose prose works, studied into measured traits (counted
+here) and described ones (named by the model, edited by you). Style > Install
+the starter excerpts adds public-domain passages from Wells, Conan Doyle,
+London, Shelley and Burroughs. The Style tab studies an author, adds their
+traits to a story's `style.md` to be ticked, and sets its targets from their
+measures; a draft is sent the ticked traits' descriptions and the targets,
+never an author's name or a passage, and the Critique tab shows the draft's
+measures against the targets. Passages you paste in from books you own stay in
+that folder: never committed, shipped, or sent with a draft. Critique and
+revise is the next stage.
 
     make run                          start it
     make run STORY=examples/stories/the-signal
@@ -55,6 +67,7 @@ repeated words and phrases. The style library is the next stage.
                                       window's own code (--live)
     make drafts                       chapter 2 of the demo drafted live by
                                       each model, for comparing them
+    make studies                      H. G. Wells studied live by each model
 
 ## License
 

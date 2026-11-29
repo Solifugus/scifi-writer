@@ -75,6 +75,25 @@ library packet
         return p
     end function
 
+    ' A study request: craft traits named and described from an author's
+    ' passages (design §5a). `passages` is [ { part, text } ]; those that do
+    ' not fit are left out, last first.
+    function study(name, passages, budget, reply)
+        nl = chr(10)
+        intro = "You study prose for a novelist's style library. Name the craft traits that make these passages work, so that another writer can follow them without imitating this writer." + nl + nl + "Give five to eight traits, the most distinctive first. Each is a short name, then what it does on the page and why it works, in one or two sentences. Describe; do not quote more than three words together, and do not name the writer, the book or its characters." + nl + nl + "Write them as a Markdown list and nothing else, one per line: - **Name**: what it does and why it works." + nl + nl + "The passages follow, each under a line naming it."
+        sections = []
+        for i = 0 to count(passages) - 1
+            sec = _fixed(passages[i].part, "whole", story.body(passages[i].text))
+            if i > 0 then
+                sec.level = "optional"
+            end if
+            sections = append(sections, sec)
+        end for
+        p = _fit("study", intro, sections, [], "Name and describe the traits of these " + string(count(passages)) + " passage" + ("" if count(passages) = 1 else "s") + ".", budget)
+        p.reply = reply
+        return p
+    end function
+
     ' How long a chapter's draft should be: its own `target_words`, else the
     ' story's `target_words` shared among the plot's chapters (to the
     ' nearest 50), else 1,500.
@@ -105,7 +124,7 @@ library packet
             if is_unknown(i) then
                 break
             end if
-            cut = append(cut, sections[i].part + " left out: the beats do not name it")
+            cut = append(cut, sections[i].part + (" left out: the beats do not name it" if kind != "study" else " left out"))
             sections = remove(sections, i)
             p = _assemble(kind, intro, sections, turns, question, budget)
         end while
@@ -170,7 +189,13 @@ library packet
     ' can be cut back to.
     function _story_sections(s, focus, unsaved)
         out = [_fixed("story.md", "whole", _text(s, "story.md", unsaved))]
-        if exists(join_path(s.folder, "style.md")) then
+        ' style.md is sent as the caller resolved it against the style
+        ' library (the traits' descriptions, no author named), when it did.
+        if has(s, "style") then
+            if s.style.text != "" then
+                out = append(out, _fixed("style.md", s.style.how, s.style.text))
+            end if
+        else if exists(join_path(s.folder, "style.md")) then
             out = append(out, _fixed("style.md", "whole", _text(s, "style.md", unsaved)))
         end if
         ticked = []

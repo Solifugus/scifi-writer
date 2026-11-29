@@ -186,6 +186,91 @@ says:       Stopped; chapter 3 is as it was.
 as it was:  memo true, disk true, editable true, kept 0
 -- drafting needs a chapter
 says:       Choose a chapter in the tree to draft.
+-- the style library
+tab:        Style
+head:       The style library at <lib> is empty: Style > Install the starter excerpts, or put passages in sources/<author>/.
+says:       Installed 10 public-domain passages in <lib>.
+  Arthur Conan Doyle · 2 · not studied
+  Edgar Rice Burroughs · 2 · not studied
+  H. G. Wells · 2 · not studied
+  Jack London · 2 · not studied
+  Mary Shelley · 2 · not studied
+no choice:  Choose an author in the Style tab first.
+chosen:     H. G. Wells has not been studied yet. Study measures these passages and asks the model to name their traits:
+unstudied:  H. G. Wells has not been studied yet: Study first.
+-- study an author, with the mock
+model:      Mock · studying H. G. Wells, 0 s, study on false
+says:       Studied H. G. Wells: 4 traits, in <lib>/traits/h-g-wells.md.
+row:        H. G. Wells · 4 traits
+shows:      H. G. Wells
+chat:       0 turns
+again:      Studied H. G. Wells: 4 traits, in <lib>/traits/h-g-wells.md. The previous traits are kept in .history/h-g-wells.md/<when>-1.md.
+-- add its traits to the story, and take its targets
+says:       Added 4 of H. G. Wells's traits to style.md, unticked: tick the ones to use.
+shows:      style.md
+  Story
+  Plot
+  Style
+  Rules
+  Characters
+    Ada Okafor
+  Settings
+    Carrow Hill Observatory
+  Chapters
+    1 The Signal · drafted
+    2 Nobody Believes Her · drafted
+    3 The Answer · planned
+  Notes
+    ideas
+again:      style.md already lists every one of H. G. Wells's traits.
+says:       Set style.md's targets from H. G. Wells's measures: sentence_mean 19-26, sentence_spread 12-, dialogue_share 0-12, adverbs_per_1000 -30.
+  | sentence_mean: 19-26
+  | sentence_spread: 12-
+  | dialogue_share: 0-12
+  | adverbs_per_1000: "-30"
+  | - [ ] H. G. Wells: The witness's plain report
+  | - [x] H. G. Wells: Places named exactly
+  | - [ ] H. G. Wells: Scale set against the small
+  | - [x] H. G. Wells: Delay before the reveal
+  | - [x] Jack London: Anything
+checks:     · 1 check
+  style.md:26  Jack London has not been studied yet (Style tab, Study)
+-- what a draft is sent for style.md
+part:       style.md · 2 traits and 4 targets, by description
+  > ----- style.md (2 traits and 4 targets, by description) -----
+  > Point of view: close third. Tense: past.
+  > 
+  > Follow these traits of style:
+  > - Places named exactly: Real roads, commons and towns anchor each scene, which makes the impossible feel local and checkable.
+  > - Delay before the reveal: The narrator approaches, circles and hesitates, letting the reader's dread build before anything is seen.
+  > 
+  > Aim for these measures, which are counted on the finished chapter:
+  > - sentence length, in words: 19 to 26
+  > - spread of sentence lengths: at least 12
+  > - share of words in dialogue, %: 0 to 12
+  > - adverbs per 1,000 words: at most 30
+  > 
+  > 
+  > ----- rules.md (7 ticked rules) -----
+  > - Show, don't tell: emotion through action and dialogue.
+  > - Avoid clichés: no overused tropes or stock phrases.
+  > - Realistic implications: follow the technology and the world through to their consequences.
+  > - Keep one point of view per scene.
+  > - Prefer the active voice.
+  > - Ground each scene in the senses.
+  > - Give each character a voice of their own.
+no author:  true
+-- the draft against its targets
+  Sentence length: 6.3 words, spread 3.4 | length 19 to 26: below ⚠; spread at least 12: below ⚠
+  Dialogue: 27.8% of words, 8 lines of 5.5 words | share 0 to 12: above ⚠
+  Adverbs: 25.3 per 1,000 words: barely, finally, quietly, slowly | per 1,000 at most 30: within
+-- edit an author's traits
+shows:      <lib>/traits/h-g-wells.md, says Editing H. G. Wells's traits; Save keeps them.
+marked:     <lib>/traits/h-g-wells.md •
+saved:      Saved <lib>/traits/h-g-wells.md. true
+checks:     · 2 checks
+  style.md:23  H. G. Wells has no trait “Places named exactly”
+  style.md:26  Jack London has not been studied yet (Style tab, Study)
 -- open a folder that is not a story
 says:       There is no story.md in <work>.
 title:      scifi-writer — The Signal

@@ -1,0 +1,161 @@
+== the starter excerpts
+  installed: 10
+  again: 0
+  arthur-conan-doyle · Arthur Conan Doyle · 2 excerpts · not studied
+  edgar-rice-burroughs · Edgar Rice Burroughs · 2 excerpts · not studied
+  h-g-wells · H. G. Wells · 2 excerpts · not studied
+  jack-london · Jack London · 2 excerpts · not studied
+  mary-shelley · Mary Shelley · 2 excerpts · not studied
+  arthur-conan-doyle/1-the-woman.md: 614 words, public domain true
+  arthur-conan-doyle/2-you-see-but-do-not-observe.md: 566 words, public domain true
+  edgar-rice-burroughs/1-my-advent-on-mars.md: 532 words, public domain true
+  edgar-rice-burroughs/2-a-fair-captive-from-the-sky.md: 593 words, public domain true
+  h-g-wells/1-the-coming-of-the-martians.md: 622 words, public domain true
+  h-g-wells/2-the-heat-ray.md: 521 words, public domain true
+  jack-london/1-into-the-primitive.md: 496 words, public domain true
+  jack-london/2-the-law-of-club-and-fang.md: 732 words, public domain true
+  mary-shelley/1-letter-one.md: 603 words, public domain true
+  mary-shelley/2-a-dreary-night-of-november.md: 599 words, public domain true
+== measured, per author
+  Arthur Conan Doyle: sentences 19.8 (spread 15.9), paragraphs 75.4, dialogue 42.4%, adverbs 19.1/1000
+  Edgar Rice Burroughs: sentences 33.2 (spread 18), paragraphs 80.6, dialogue 0%, adverbs 18.6/1000
+  H. G. Wells: sentences 22.7 (spread 15.5), paragraphs 96.4, dialogue 1.6%, adverbs 19.9/1000
+  Jack London: sentences 19.7 (spread 13.1), paragraphs 137.9, dialogue 0.3%, adverbs 9.7/1000
+  Mary Shelley: sentences 28 (spread 16.9), paragraphs 201, dialogue 0%, adverbs 8.3/1000
+== the study packet
+  7,230 characters, about 1,808 tokens of 6,000, reply 1200
+  instructions · what the model is asked to be
+  1-the-coming-of-the-martians.md · whole
+  2-the-heat-ray.md · whole
+  the question · as typed
+  names no one: true
+  squeezed: 4,314 characters, about 1,079 tokens of 1,200, cut back to fit; 2-the-heat-ray.md left out
+== a model's suggestions read
+  [The witness's plain report] Extraordinary events are told in the level voice of someone giving evidence, so the strangeness comes from the facts rather than the adjectives.
+  [Places named exactly] Real roads, commons and towns anchor each scene, which makes the impossible feel local and checkable.
+  [Scale set against the small] The vast (planets, ages, intelligences) is placed beside the domestic, so each makes the other larger.
+  [Delay before the reveal] The narrator approaches, circles and hesitates, letting the reader's dread build before anything is seen.
+== a traits file
+  | ---
+  | author: H. G. Wells
+  | studied: 2026-11-28
+  | sources: [1-the-coming-of-the-martians.md, 2-the-heat-ray.md]
+  | sentence_mean: 22.7
+  | sentence_spread: 15.5
+  | paragraph_mean: 96.4
+  | dialogue_share: 1.6
+  | words_per_line: 6.3
+  | subject_first: 47.1
+  | adverbs_per_1000: 19.9
+  | ---
+  | 
+  | # H. G. Wells
+  | 
+  | ## Measured
+  | 
+  | Counted by scifi-writer over 2 passages, 1157 words.
+  | 
+  | - Sentence length: 22.7 words, spread 15.5
+  | - Paragraph length: 96.4 words, 12 paragraphs
+  | - Dialogue: 1.6% of words, 3 lines of 6.3 words
+  | - Opens with its subject: 47.1% of sentences (approx.)
+  | - Adverbs: 19.9 per 1,000 words: scarcely ×6, barely ×2, boldly, closely, continually, evidently, generally, immediately
+  | - Tags other than said: none
+  | - Repeated words: earth ×6, scarcely ×6, towards ×6, little ×5, planet ×4, woking ×4
+  | - Repeated phrases: none
+  | 
+  | ## Traits
+  | 
+  | <!-- Described by a model; edit, rename or delete them. A story's style.md picks them by name. -->
+  | 
+  | - **The witness's plain report**: Extraordinary events are told in the level voice of someone giving evidence, so the strangeness comes from the facts rather than the adjectives.
+  | - **Places named exactly**: Real roads, commons and towns anchor each scene, which makes the impossible feel local and checkable.
+  | - **Scale set against the small**: The vast (planets, ages, intelligences) is placed beside the domestic, so each makes the other larger.
+  | - **Delay before the reveal**: The narrator approaches, circles and hesitates, letting the reader's dread build before anything is seen.
+  | 
+  read back: H. G. Wells, 4 traits, sentence_mean 22.7, same true
+  arthur-conan-doyle · Arthur Conan Doyle · 2 excerpts · not studied
+  edgar-rice-burroughs · Edgar Rice Burroughs · 2 excerpts · not studied
+  h-g-wells · H. G. Wells · 2 excerpts · studied
+  jack-london · Jack London · 2 excerpts · not studied
+  mary-shelley · Mary Shelley · 2 excerpts · not studied
+== mixed into a story's style.md
+  template: pov close third, tense past, 0 picks, 0 targets, notes [], problems 0
+  added 4
+  again 0
+  targets from Wells: {"sentence_mean":"19-26","sentence_spread":"12-","dialogue_share":"0-12","adverbs_per_1000":"-30"}
+  | ---
+  | pov: close third        # first | close third | omniscient
+  | words_per_line: lots
+  | tense: past             # past | present
+  | # Targets for the measured traits, as ranges: 12-18, 8- (at least), -6 (at most).
+  | sentence_mean: 19-26
+  | sentence_spread: 12-
+  | dialogue_share: 0-12
+  | adverbs_per_1000: "-30"
+  | ---
+  | 
+  | # Style
+  | 
+  | Keep the humour dry.
+  | 
+  | <!-- Notes on the voice in your own words go here, outside the Traits
+  | section; they are sent with every draft as written. These comments are not. -->
+  | 
+  | ## Traits
+  | 
+  | <!-- Ticked traits are sent with every draft, by their descriptions, never
+  | their authors' names. The Style tab's "Add to this story" adds an author's
+  | traits here, unticked. -->
+  | 
+  | - [ ] H. G. Wells: The witness's plain report
+  | - [x] H. G. Wells: Places named exactly
+  | - [ ] H. G. Wells: Scale set against the small
+  | - [x] H. G. Wells: Delay before the reveal
+  | - [x] H. G. Wells: No such trait
+  | - [x] Jack London: Anything
+  | - [x] Nobody Known: A trait
+  | - [x] no colon here
+  | 
+  picks:
+    25 [ ] H. G. Wells / The witness's plain report
+    26 [x] H. G. Wells / Places named exactly
+    27 [ ] H. G. Wells / Scale set against the small
+    28 [x] H. G. Wells / Delay before the reveal
+    29 [x] H. G. Wells / No such trait
+    30 [x] Jack London / Anything
+    31 [x] Nobody Known / A trait
+  targets:
+    sentence_mean: 19 to 26
+    sentence_spread: at least 12
+    dialogue_share: 0 to 12
+    adverbs_per_1000: at most 30
+  notes: [Keep the humour dry.]
+  resolved: 2 traits
+    line 3: words_per_line: “lots” is not a range (12-18, 8- or -6)
+    line 29: H. G. Wells has no trait “No such trait”
+    line 30: Jack London has not been studied yet (Style tab, Study)
+    line 31: no author “Nobody Known” in the style library
+    line 32: a trait is picked as “Author: Trait name”
+== what a draft is sent for it
+  > Point of view: close third. Tense: past.
+  > 
+  > Follow these traits of style:
+  > - Places named exactly: Real roads, commons and towns anchor each scene, which makes the impossible feel local and checkable.
+  > - Delay before the reveal: The narrator approaches, circles and hesitates, letting the reader's dread build before anything is seen.
+  > 
+  > Aim for these measures, which are counted on the finished chapter:
+  > - sentence length, in words: 19 to 26
+  > - spread of sentence lengths: at least 12
+  > - share of words in dialogue, %: 0 to 12
+  > - adverbs per 1,000 words: at most 30
+  > 
+  > Keep the humour dry.
+  names no author: true
+  in the packet: style.md · 2 traits and 4 targets, from the style library
+  empty style sent: false
+== a draft against the targets
+  sentence_mean: 6.3 against 19 to 26: below
+  sentence_spread: 3.4 against at least 12: below
+  dialogue_share: 27.8 against 0 to 12: above
+  adverbs_per_1000: 25.3 against at most 30: within
