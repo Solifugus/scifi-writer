@@ -22,7 +22,8 @@
 '        --draft it drafts chapter 2 instead; with --study [author-slug] it
 '        studies a starter author (H. G. Wells) in a library of its own;
 '        with --revise it critiques a draft of chapter 2 and revises it with
-'        the first three points. Add --stay, on a display, to
+'        the first three points; with --compile it compiles the demo (any
+'        provider: no model is asked). Add --stay, on a display, to
 '        keep the window up afterwards.
 '
 ' The window lives here rather than in a library, because a window declared
@@ -45,6 +46,8 @@ load measure from "measure.bas"
 load patterns from "patterns.bas"
 load style from "style.bas"
 load critique from "critique.bas"
+load book from "book.bas"
+load gpdf
 
 window writer( title: "scifi-writer", width: 1200, height: 760 )
 
@@ -55,6 +58,10 @@ window writer( title: "scifi-writer", width: 1200, height: 760 )
         item act_save( label: "Save", shortcut: "Ctrl+S", enabled: false )
         separator()
         item act_quit( label: "Quit", shortcut: "Ctrl+Q" )
+    end menu
+
+    menu "Story"
+        item act_compile( label: "Compile the book", shortcut: "Ctrl+B" )
     end menu
 
     menu "Chapter"
@@ -218,6 +225,10 @@ window writer( title: "scifi-writer", width: 1200, height: 760 )
 
     on act_restore.pressed
         restore_previous()
+    end on
+
+    on act_compile.pressed
+        compile_book()
     end on
 
     on critique_btn.pressed
@@ -816,6 +827,9 @@ function pump()
     ' one is, so the dialogs mark themselves with g.asking.
     if g.testing and g.asking then
         ok = ui.answer(g.answer)
+    end if
+    if not is_unknown(g.checking.child) then
+        check_epub()
     end if
     if not g.talk.busy then
         return nothing
@@ -1572,6 +1586,83 @@ function discard_revision()
     return nothing
 end function
 
+' ---------------------------------------------------------------- compiling
+
+' Compile the story into build/ (design §7): the manuscript, the PDF and the
+' EPUB, from the saved chapters in plot order. epubcheck, when it is
+' installed, checks the EPUB in the background and adds its verdict.
+function compile_book()
+    if g.folder = "" then
+        tell("Open a story first.")
+        return nothing
+    end if
+    if count(g.unsaved) > 0 then
+        tell("Save first: compiling uses the saved files, and " + ("one file has" if count(g.unsaved) = 1 else string(count(g.unsaved)) + " files have") + " unsaved edits.")
+        return nothing
+    end if
+    b = book.gather(g.story)
+    if count(b.chapters) = 0 then
+        tell("There is no chapter file to compile yet.")
+        return nothing
+    end if
+    if is_unknown(g.faces) then
+        g.faces = book.faces(book.font_dirs())
+    end if
+    cannot = book.unwritable(b, g.faces)
+    if cannot != "" then
+        tell("Not compiled: " + cannot + ".")
+        return nothing
+    end if
+    build = join_path(g.folder, "build")
+    made = make_dir(build, { parents: true })
+    done = write({file}join_path(build, "manuscript.md"), book.manuscript(b))
+    d = book.pdf(b, g.faces, (unknown if g.testing else now()))
+    done = gpdf.save(d, join_path(build, "book.pdf"))
+    stamp = replace(mid(string(now()), 0, 19), " ", "T") + "Z"
+    done = zip.write({file}join_path(build, "book.epub"), book.epub(b, ("2026-01-01T00:00:00Z" if g.testing else stamp)))
+    said = "Compiled " + string(count(b.chapters)) + " chapter" + ("" if count(b.chapters) = 1 else "s") + ", " + string(b.words) + " words, into build/: manuscript.md, book.pdf (" + string(gpdf.page_count(d)) + " pages, " + g.faces.name + "), book.epub."
+    for each m in b.missing
+        said = said + " Not in it: " + m + ", which has no file."
+    end for
+    for each p in b.left_out
+        said = said + " Left out: " + p + ", which no plot heading names."
+    end for
+    tell(said)
+    start_epubcheck(join_path(build, "book.epub"), said)
+    return nothing
+end function
+
+function start_epubcheck(file, said)
+    ' The self-test's output must not depend on what is installed here.
+    if g.testing or not is_unknown(g.checking.child) or is_unknown(process.which("epubcheck")) then
+        return nothing
+    end if
+    g.checking = { child: process.start({ command: "epubcheck", args: [file] }), out: "", said: said }
+    return nothing
+end function
+
+' Read the running epubcheck, from the pump; its verdict joins the message.
+function check_epub()
+    st = g.checking.child.poll()
+    got = g.checking.child.read()
+    g.checking.out = g.checking.out + got.stdout + got.stderr
+    if st.running then
+        return nothing
+    end if
+    released = g.checking.child.release()
+    done = write({file}join_path(join_path(g.folder, "build"), "epubcheck.txt"), g.checking.out)
+    verdict = "epubcheck found no errors or warnings."
+    if find(g.checking.out, "No errors or warnings detected") = nothing then
+        m = match(g.checking.out, "Messages: ([0-9]+) fatals? / ([0-9]+) errors? / ([0-9]+) warnings?")
+        verdict = "epubcheck: " + (m.groups[0] + " fatal, " + m.groups[1] + " errors, " + m.groups[2] + " warnings" if not is_unknown(m) else "see build/epubcheck.txt") + " (build/epubcheck.txt)."
+    end if
+    if writer.read("msg") = g.checking.said then
+        tell(g.checking.said + " " + verdict)
+    end if
+    g.checking = { child: unknown, out: "", said: "" }
+    return nothing
+end function
+
 ' ---------------------------------------------------------------- style
 
 ' A path as the window shows it: a story file relative, a library file
@@ -2305,6 +2396,23 @@ function self_test(here)
     g.cfg.mock_answers = ""
     writer.set("side", "index", 0)
 
+    print "-- compile the book"
+    g.faces = book.core_faces()
+    writer.select("parts", row_of("story.md"))
+    writer.write("prose", writer.read("prose") + " ")
+    writer.invoke("act_compile", "press")
+    print "unsaved:    " + writer.read("msg")
+    writer.write("prose", trim(writer.read("prose")) + chr(10))
+    writer.invoke("act_save", "press")
+    writer.invoke("act_compile", "press")
+    print "says:       " + writer.read("msg")
+    for each f in sort(file_names(join_path(demo, "build")))
+        print "  " + f
+    end for
+    print "manuscript: " + first_line(read(join_path(demo, "build/manuscript.md"))) + ", chapter 2 revised in it " + string(find(read(join_path(demo, "build/manuscript.md")), "She counted the seconds") != nothing)
+    print "pdf:        " + mid(read(join_path(demo, "build/book.pdf")), 0, 8)
+    print "epub:       " + string(count(zip.members({file}join_path(demo, "build/book.epub")))) + " members"
+
     print "-- open a folder that is not a story"
     g.answer = work
     ask_open_story()
@@ -2383,6 +2491,21 @@ function live_test(here, provider, mode, args_author)
         else
             print g.talk.text
         end if
+        return work
+    end if
+    if mode = "--compile" then
+        ' The demo with the fixture draft as chapter 2, compiled with the
+        ' fonts installed here, and checked by epubcheck if it is.
+        target = join_path(demo, "chapters/02-nobody-believes-her.md")
+        done = write({file}target, story.with_body(read(target), read(join_path(here, "../tests/fixtures/mock/draft.md")), { status: "drafted" }))
+        reread()
+        compile_book()
+        wait until is_unknown(g.checking.child) for 120 seconds
+        print "took:       " + string(round(monotonic() - started, 1)) + " s"
+        print "says:       " + writer.read("msg")
+        for each f in sort(file_names(join_path(demo, "build")))
+            print "  " + f + " (" + string(file_size(join_path(join_path(demo, "build"), f))) + " bytes)"
+        end for
         return work
     end if
     if mode = "--revise" then
@@ -2550,7 +2673,7 @@ program main(args)
                   text: "", handle: unknown, child: unknown, id: -1, kind: "chat" },
           draft: { path: "", number: "", old: "", words: 0, kept: "", done: "" }, matches: [],
           crit: { path: "", number: "", file: "" }, items: [], revision: { path: "", number: "" },
-          comparing: false,
+          comparing: false, faces: unknown, checking: { child: unknown, out: "", said: "" },
           lib: "", examples: join_path(here, "../examples/style"), authors: [],
           studying: { name: "", slug: "" },
           tmp: string(temp_dir()) }

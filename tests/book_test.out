@@ -1,0 +1,91 @@
+== gathered in plot order
+  The Signal by [Matthew C. Tedder], en, 53 words: ["1 The Signal","2 Nobody Believes Her"]
+    missing ["chapter 3, The Answer"], left out []
+  The Long Watch by [], en, 360 words: ["1 Arrival","2 The Lamp","3 A Ship","4 The Keeper's Log"]
+    missing ["chapter 5, Landing"], left out []
+  Messy by [], en, 0 words: ["1 Arrival","2 The Wait"]
+    missing ["an unnumbered chapter, The Unnumbered","chapter 2, Again"], left out ["chapters/01-arrival.md","chapters/04-extra.md","chapters/prologue.md"]
+== the manuscript
+  | # The Signal
+  | 
+  | by Matthew C. Tedder
+  | 
+  | ## Chapter 1: The Signal
+  | 
+  | The pulse came at 3:12, the way it always did. Ada wrote *interference* in
+  | the log, the way she always did, and reached for the kettle.
+  | 
+  | * * *
+  | 
+  | She tapped the rhythm back on the console without thinking: four short, one
+  | long. The next pulse came at 3:13. It was four long and one short.
+  | 
+  | ## Chapter 2: Nobody Believes Her
+  | 
+  prose unchanged: true
+== blocks and runs
+  para: ["She wrote ","/interference"," in the log, ","!twice",", and_so_on."]
+  break: []
+  heading: ["A heading"]
+  para: ["An odd * mark and a ","/word"," here."]
+  break: []
+== the PDF, in the core faces
+  faces: Times (a core PDF font, not embedded)
+  writable: []
+  not writable: chapter 1 has “ł” (U+0142), which Times (a core PDF font, not embedded) cannot write
+  pages: 3, starts %PDF-1.4, same bytes twice true
+  the long story: 5 pages for 4 chapters
+  seven times as long: 13 pages
+== the EPUB
+  mimetype (20 bytes)
+  META-INF/container.xml (252 bytes)
+  OEBPS/content.opf (1045 bytes)
+  OEBPS/nav.xhtml (539 bytes)
+  OEBPS/style.css (468 bytes)
+  OEBPS/title.xhtml (440 bytes)
+  OEBPS/chapter-01.xhtml (820 bytes)
+  OEBPS/chapter-02.xhtml (465 bytes)
+  mimetype first: true
+  identifier: urn:uuid:5d8ae6fe-19c3-5aaa-acda-4f13f7eee3ca, stable true
+  | <?xml version="1.0" encoding="UTF-8"?>
+  | <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="en">
+  |   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+  |     <dc:identifier id="bookid">urn:uuid:5d8ae6fe-19c3-5aaa-acda-4f13f7eee3ca</dc:identifier>
+  |     <dc:title>The Signal</dc:title>
+  |     <dc:creator>Matthew C. Tedder</dc:creator>
+  |     <dc:language>en</dc:language>
+  |     <meta property="dcterms:modified">2026-11-28T12:00:00Z</meta>
+  |   </metadata>
+  |   <manifest>
+  |     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+  |     <item id="css" href="style.css" media-type="text/css"/>
+  |     <item id="title" href="title.xhtml" media-type="application/xhtml+xml"/>
+  |     <item id="chapter-01" href="chapter-01.xhtml" media-type="application/xhtml+xml"/>
+  |     <item id="chapter-02" href="chapter-02.xhtml" media-type="application/xhtml+xml"/>
+  |   </manifest>
+  |   <spine>
+  |     <itemref idref="title"/>
+  |     <itemref idref="chapter-01"/>
+  |     <itemref idref="chapter-02"/>
+  |   </spine>
+  | </package>
+  | 
+  | <?xml version="1.0" encoding="UTF-8"?>
+  | <!DOCTYPE html>
+  | <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="en" lang="en">
+  |   <head>
+  |     <title>Chapter 1: The Signal</title>
+  |     <link rel="stylesheet" type="text/css" href="style.css"/>
+  |   </head>
+  |   <body>
+  |     <section epub:type="chapter" id="chapter-01">
+  |       <h1><span class="number">Chapter 1</span><br/>The Signal</h1>
+  |       <p class="first">The pulse came at 3:12, the way it always did. Ada wrote <em>interference</em> in the log, the way she always did, and reached for the kettle.</p>
+  |       <p class="break">* * *</p>
+  |       <p class="first">She tapped the rhythm back on the console without thinking: four short, one long. The next pulse came at 3:13. It was four long and one short.</p>
+  |     </section>
+  |   </body>
+  | </html>
+  | 
+  zipped: 8 members, first mimetype store
+  same bytes twice: true

@@ -358,3 +358,44 @@ this repository never edits it. Design context: [design.md](design.md) §9.
   `- [ ] **Name**: text`), shown in a `to show` table with a ✓ column; a
   button (or a double-click, `activated`) flips the chosen item in the file.
   Files are the truth anyway, and the author can tick them in any editor.
+
+## 2026-11-28 — CC — while: setting the book as a PDF (stage 7)
+- **Type:** missing-feature
+- **Severity:** medium
+- **What:** `gpdf.paragraph` draws a paragraph in one font, ragged right, so
+  a word in italics inside a line, a first-line indent, and justification
+  all need the caller to measure and place words itself; `number_pages`
+  numbers every page (a book leaves the title page and chapter openings
+  unnumbered); there are no running heads and no mirrored margins; and
+  nothing hyphenates. None of it was hard on top of `text_width` and
+  `text_at` (about 150 lines in `src/book.bas`, and fast: 2,000 words set
+  in 0.1 s), but every book-shaped program will write the same 150 lines.
+  A `gpdf.flow(doc, runs, options)` taking styled runs with `indent`,
+  `align: "justify"`, and a page hook for heads and numbers would cover it.
+  Hyphenation is the remaining gap: a justified line without it can run
+  loose.
+- **Workaround:** the layout lives in `src/book.bas` (`_set`, `_next_page`).
+
+## 2026-11-28 — CC — while: the EPUB (stage 7)
+- **Type:** doc-gap
+- **Severity:** low
+- **What:** `gbasic --doc zip` answers "no entry for zip"; the module is
+  documented in the reference (under CSV, "The members of a ZIP file") and
+  `zip.write` is exactly what an EPUB needs (members in order, identical
+  bytes for identical members; `mimetype` is stored because it does not
+  shrink, which is what EPUB requires). Also `sha256(s)` answers the raw
+  digest bytes, not hex; the doc line ("message digests") does not say
+  which, and an identifier built from it came out as binary until wrapped in
+  `hex_encode`.
+- **Workaround:** found it by grepping the reference; `hex_encode(sha256(..))`.
+
+## 2026-11-28 — CC — while: writing src/book.bas (stage 7)
+- **Type:** agent-stumble
+- **Severity:** low
+- **What:** four habits from other languages, each caught clearly:
+  `n % 16` ("'%' is not an operator; the remainder is mod(a, b)"); a
+  `return` whose expression continues over several lines ending in `+`
+  ("unexpected end of line": wrap it in parentheses, as a `print` would be);
+  `continue` in a loop (no such statement; restructured as `if/else`); and
+  `hex(n)` (no such function; wrote one with `mod`).
+- **Workaround:** as said.

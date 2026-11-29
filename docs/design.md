@@ -352,16 +352,28 @@ tics.
 
 ## 7. Compiling
 
-`Story → Compile` writes into `build/`:
+`Story → Compile the book` (Ctrl+B) writes into `build/`, from the saved
+chapters in plot order (a plot chapter with no file, and a file no plot heading
+names, are left out and said so):
 
-- **`manuscript.md`** — title, then the chapters in plot order. The record,
-  unchanged: compiling never edits prose.
-- **`book.pdf`** — through `gpdf`: a 6×9 inch page, an embedded serif font,
-  chapter openings, page numbers. KDP-grade typesetting — mirrored margins,
-  running heads, hyphenation, justification — is not in `gpdf` yet, so the
-  first PDF is a readable draft, and each missing piece is a finding.
-- **`book.epub`** — written with the `zip` module (an EPUB is a ZIP of XHTML
-  with a fixed first member), checked with `epubcheck` when it is installed.
+- **`manuscript.md`** — title, author, then each chapter under its heading.
+  The record, unchanged: compiling never edits prose.
+- **`book.pdf`** — a 6×9 inch page set in a serif font embedded from those
+  installed (Noto Serif, Liberation Serif or DejaVu Serif, with their italic
+  and bold), or the core Times faces when none is. A title page; each chapter
+  opening on a fresh, unnumbered page; first-line indents, italics and bold
+  within a line, scene breaks; justified lines; margins mirrored, wider on the
+  spine's side; running heads (the book's title on a left-hand page, the
+  chapter's on a right-hand one) and page numbers on the pages after a
+  chapter's first. `gpdf` draws a paragraph in one font, ragged right, so the
+  lines are measured and placed in `src/book.bas`. A character the font cannot
+  write stops the compile, named, before a page is set. Not done: hyphenation,
+  so a justified line can run loose (§9).
+- **`book.epub`** — EPUB 3, written with `zip.write`: `mimetype` first and
+  stored, the container, the package with a stable identifier made from the
+  title and author, the navigation, a title page and a page per chapter.
+  When `epubcheck` is installed it checks the book in the background and its
+  verdict is added to the status line (and kept in `build/epubcheck.txt`).
 
 DOCX is not planned; there is no writer for it in gBASIC.
 

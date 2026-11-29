@@ -306,6 +306,15 @@ saved:      Saved <lib>/traits/h-g-wells.md. true
 checks:     · 2 checks
   style.md:23  H. G. Wells has no trait “Places named exactly”
   style.md:26  Jack London has not been studied yet (Style tab, Study)
+-- compile the book
+unsaved:    Save first: compiling uses the saved files, and one file has unsaved edits.
+says:       Compiled 3 chapters, 230 words, into build/: manuscript.md, book.pdf (4 pages, Times (a core PDF font, not embedded)), book.epub.
+  book.epub
+  book.pdf
+  manuscript.md
+manuscript: # The Signal, chapter 2 revised in it true
+pdf:        %PDF-1.4
+epub:       9 members
 -- open a folder that is not a story
 says:       There is no story.md in <work>.
 title:      scifi-writer — The Signal

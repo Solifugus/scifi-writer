@@ -14,7 +14,7 @@ without being shown to you first.
 - [docs/findings.md](docs/findings.md) — what building this in gBASIC cost,
   for improving gBASIC.
 
-Status: stage 6 of the design (§10) is done. The window opens a story folder
+Status: stage 7 of the design (§10) is done. The window opens a story folder
 or starts a new one from `templates/`, reads the whole story into records,
 and lists its parts in a tree: chapters come from the plot and the chapter
 files together, each with its status, and a chapter the plot names but no
@@ -62,8 +62,13 @@ chapter against its beats, people, earlier chapters, rules and style, as
 separate points in `critiques/<chapter>.md`, with the pattern matches as points
 of their own. Tick the ones to act on and Revise: the revision arrives as an
 unsaved edit, Compare shows what changed word by word, and Save keeps it (the
-old text going to `.history/`) or Discard drops it. Compiling the book is the
-next stage.
+old text going to `.history/`) or Discard drops it.
+
+Story > Compile the book (Ctrl+B) writes `build/manuscript.md`, a 6x9 inch
+`build/book.pdf` (an embedded serif font, justified, with chapter openings,
+running heads and page numbers) and `build/book.epub`, checked by `epubcheck`
+when it is installed. Moving the story core into a library shared with Hello
+Earth is the last stage.
 
     make run                          start it
     make run STORY=examples/stories/the-signal
