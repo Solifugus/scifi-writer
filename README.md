@@ -1,78 +1,58 @@
 # scifi-writer
 
-A desktop application, written in gBASIC, for building out one-off stories
-whose plot you design. You write the beats; the AI drafts each chapter from
-them, critiques it, and revises it on request; you edit until it is yours;
-then it compiles into a manuscript, a PDF and an EPUB.
+A desktop application for writing one-off stories: you design the plot, and
+AI models write the prose. It is written in gBASIC, on its Qt user interface,
+partly as a showcase for gBASIC; every gap the platform shows while building
+it is logged in [docs/findings.md](docs/findings.md) for improving gBASIC.
 
-Stories are folders of Markdown files, kept outside this repository. The
-model is local Ollama by default, or Claude through your Claude subscription
-(the Claude Code CLI) or the Claude API, and nothing is sent to any of them
-without being shown to you first.
+## How it works
 
-- [docs/design.md](docs/design.md) — the design. Read it first.
-- [docs/findings.md](docs/findings.md) — what building this in gBASIC cost,
-  for improving gBASIC.
+**A story is a folder of Markdown files**, outside this repository:
+`story.md` (the premise), `plot.md` (chapters and their beats, the events
+each must contain), and characters, settings, rules, style and chapters,
+each a file. Edit them here or in any editor; the application keeps no state
+the files do not hold. Each story is also a git repository, committed to at
+every save and every AI change, naming the model that made it.
 
-Status: stage 7 of the design (§10) is done. The window opens a story folder
-or starts a new one from `templates/`, reads the whole story into records,
-and lists its parts in a tree: chapters come from the plot and the chapter
-files together, each with its status, and a chapter the plot names but no
-file holds yet can be started from the Chapter menu. The Checks tab lists
-what is missing or disagrees (a chapter with no beats, a file no plot heading
-names, a title or number that differs, a beat naming someone with no
-character file, front matter that does not read), and choosing one opens the
-file at its line. Files are edited in the memo with a modified marker,
-previewed as Markdown and saved; unsaved text is kept under the story's
-`.history/` rather than lost.
+**One window, three panes:** the story's parts with each chapter's status;
+an editor with a Markdown preview; and tabs for Checks (missing beats,
+unknown names, files that disagree), Chat (talking the story over with a
+model), Packet (exactly what the next request sends), Critique and Style.
 
-The Chat tab talks about the story with a model, about the chapter chosen in
-the tree or the whole story, and the answer streams in while the window stays
-usable (Stop ends it). The Packet tab shows exactly what the next request
-sends: each part, how it is sent (whole, by its ends, by its summary), its
-size against the model's context window, and what was cut back to fit. The
-AI menu switches between Ollama (mistral-nemo by default), the Claude
-subscription through Claude Code, and a mock that needs neither. Settings
-live in `~/.config/scifi-writer/settings.md`; `templates/settings.md` lists
-them.
+**Each chapter goes round a cycle:**
 
-Chapter > Draft from its beats (Ctrl+D) has the model write the chapter
-chosen in the tree, streaming into the editor; when it is in, the text the
-file had is kept under `.history/`, the file is marked drafted, and a second
-request writes its summary into the front matter for later chapters' packets.
-Chapter > Bring back the previous version undoes it. The Critique tab checks
-the chapter against `patterns.md` (the story's, or the defaults in
-`templates/`), highlighting each match in the editor, and shows its measured
-traits: sentence and paragraph length, dialogue share, adverbs, dialogue tags,
-repeated words and phrases.
+1. **Draft:** a model writes it from its beats, inventing no events.
+2. **Critique:** a model lists separate points against the plot, the
+   characters, the rules and the style; a model's habitual phrasings are
+   caught by patterns, not judged by a model.
+3. **Revise:** tick the points to act on, the model rewrites with them, and
+   you compare the two versions word by word, then keep, edit or discard.
+   The old text is always kept before an AI replaces it.
 
-The voice comes from a style library beside the stories (`~/stories/.style/`):
-passages by authors whose prose works, studied into measured traits (counted
-here) and described ones (named by the model, edited by you). Style > Install
-the starter excerpts adds public-domain passages from Wells, Conan Doyle,
-London, Shelley and Burroughs. The Style tab studies an author, adds their
-traits to a story's `style.md` to be ticked, and sets its targets from their
-measures; a draft is sent the ticked traits' descriptions and the targets,
-never an author's name or a passage, and the Critique tab shows the draft's
-measures against the targets. Passages you paste in from books you own stay in
-that folder: never committed, shipped, or sent with a draft.
+**The voice comes from a style library** (`~/stories/.style/`): passages by
+authors whose prose works, studied into measured traits (sentence length,
+dialogue share, adverbs) and described ones (named by a model, edited by
+you). A story ticks the traits it wants; a draft is sent their descriptions
+and target measures, never an author's name or a passage, and its measures
+are shown against the targets. Five public-domain authors come as a starter
+set.
 
-Critique (in the Critique tab, or the Chapter menu) has the model weigh the
-chapter against its beats, people, earlier chapters, rules and style, as
-separate points in `critiques/<chapter>.md`, with the pattern matches as points
-of their own. Tick the ones to act on and Revise: the revision arrives as an
-unsaved edit, Compare shows what changed word by word, and Save keeps it (the
-old text going to `.history/`) or Discard drops it.
+**Compile** turns the chapters, in plot order, into a manuscript, a typeset
+6x9 inch PDF and an EPUB.
 
-Story > Compile the book (Ctrl+B) writes `build/manuscript.md`, a 6x9 inch
-`build/book.pdf` (an embedded serif font, justified, with chapter openings,
-running heads and page numbers) and `build/book.epub`, checked by `epubcheck`
-when it is installed.
+**Models:** Ollama (mistral-nemo, local and free) by default; the Claude
+subscription through the Claude Code CLI; and a mock for tests. Nothing is
+sent without being shown in the Packet tab first, and answers stream in
+without freezing the window. Settings are in
+`~/.config/scifi-writer/settings.md` (`templates/settings.md` lists them).
 
-A new story is a git repository when git is installed (turn it off with
-`git: no` in the settings), and every save, draft, critique and kept revision
-is a commit saying what happened and which model did it. Moving the story core into a library shared with Hello
-Earth is the last stage.
+## More
+
+- [docs/design.md](docs/design.md): the design. Read it first.
+- [docs/findings.md](docs/findings.md): what building this in gBASIC cost.
+
+Status: stages 0 to 7 of the design (§10) are done. Stage 8, moving the
+story core into a library shared with Hello Earth, waits for that port.
 
     make run                          start it
     make run STORY=examples/stories/the-signal

@@ -324,7 +324,7 @@ tics.
   - **`claude-code`**: the author's Claude subscription, through the
     installed Claude Code CLI run headless (`claude -p`). No API credit
     needed; requests count against the subscription's usage limits.
-  - **`anthropic`**: the Claude API, when an `ANTHROPIC_API_KEY` with credit
+  - **`anthropic`** (designed, not built yet): the Claude API, when an `ANTHROPIC_API_KEY` with credit
     is present.
 
   Keys and logins stay where their own tools keep them; this application
