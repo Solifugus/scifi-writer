@@ -9,6 +9,7 @@ claude_model:                 # blank: Claude Code's own default (or sonnet, opu
 claude_context: 200000
 reply_tokens: 1024            # room kept for the answer
 mock_answers:                 # a folder of <kind>.md answers for the mock
+git: yes                      # a new story is a git repository, when git is installed
 ---
 
 No key or login is kept here, or anywhere in scifi-writer: Ollama needs

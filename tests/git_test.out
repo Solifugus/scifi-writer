@@ -1,0 +1,16 @@
+git installed: true
+a repository before: false
+init: ok true [], a repository true
+.gitignore:
+  | # Rebuilt by Story > Compile, and kept by scifi-writer outside history.
+  | build/
+  | .history/
+branch: master
+nothing changed: false
+a save: made true []
+tracked: .gitignore, patterns.md, plot.md, rules.md, story.md
+  Save plot.md (true, true)
+  Start the story (true, true)
+init again: ok true, commits 2
+inside another repository: false
+not a repository: []

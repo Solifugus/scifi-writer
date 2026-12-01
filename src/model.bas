@@ -28,7 +28,7 @@ library model
                  ollama_context: 8192,
                  claude_model: "", claude_context: 200000,
                  mock_answers: "", mock_context: 8192,
-                 reply_tokens: 1024, problem: "" }
+                 reply_tokens: 1024, git: "yes", problem: "" }
     end function
 
     ' The settings: the defaults, then the front matter of `path` (the

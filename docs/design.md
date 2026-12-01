@@ -144,6 +144,17 @@ to `.history/` first, and its summary is written again); Discard puts the saved
 text back; or the author edits it first. Chapters are sent to the model as
 their prose, without their frontmatter.
 
+**Git.** A new story is made a git repository (branch `master`) when git is
+installed, unless the settings say `git: no`; Story > Keep its history in git
+does it for a story that is not one. The application then commits at the
+natural points: a save, a chapter started, a draft with its summary, a
+critique, a kept revision, a change to `style.md` from the Style tab. Each
+commit names what happened and, for a model's work, which model did it.
+`build/` and `.history/` are ignored. Only a folder with its own `.git` is
+committed to, so a story inside another repository is left alone. Git is run,
+never linked; a commit that fails (no git identity, say) is said in the status
+line and nothing else stops.
+
 **`.history/`** holds `<file>/<timestamp>.md`, one per AI change, written
 before the change. Nothing in it is ever sent to a model.
 
@@ -471,10 +482,10 @@ examples/stories/         a small demo story the tests use
 Every library lives in `src/`, so every load names it by the same path. gBASIC
 treats one file loaded by two spellings of its path as two libraries.
 
-## 12. Open questions
+## 12. Decided questions
 
-- Import a project from the Python scifi-writer
-  (`~/development/scifi-writer-python`, its `.scifi` JSON files)? Its demo
-  project would make a useful test, but nothing depends on it.
-- Should a story folder be made a git repository when it is created, giving
-  history for free in place of `.history/`?
+- **Importing the Python scifi-writer's `.scifi` projects:** not done
+  (2026-12-01). Stories start here.
+- **A story folder as a git repository:** yes, by default when git is
+  installed, and optional (§3, Git). `.history/` stays: it works without
+  git, and it holds what was never saved.

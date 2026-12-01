@@ -67,7 +67,11 @@ old text going to `.history/`) or Discard drops it.
 Story > Compile the book (Ctrl+B) writes `build/manuscript.md`, a 6x9 inch
 `build/book.pdf` (an embedded serif font, justified, with chapter openings,
 running heads and page numbers) and `build/book.epub`, checked by `epubcheck`
-when it is installed. Moving the story core into a library shared with Hello
+when it is installed.
+
+A new story is a git repository when git is installed (turn it off with
+`git: no` in the settings), and every save, draft, critique and kept revision
+is a commit saying what happened and which model did it. Moving the story core into a library shared with Hello
 Earth is the last stage.
 
     make run                          start it

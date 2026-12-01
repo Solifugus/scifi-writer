@@ -23,7 +23,8 @@
 '        studies a starter author (H. G. Wells) in a library of its own;
 '        with --revise it critiques a draft of chapter 2 and revises it with
 '        the first three points; with --compile it compiles the demo (any
-'        provider: no model is asked). Add --stay, on a display, to
+'        provider: no model is asked); with --git it starts a story kept in
+'        git and prints the commits a save, a draft and a critique made. Add --stay, on a display, to
 '        keep the window up afterwards.
 '
 ' The window lives here rather than in a library, because a window declared
@@ -47,6 +48,7 @@ load patterns from "patterns.bas"
 load style from "style.bas"
 load critique from "critique.bas"
 load book from "book.bas"
+load vcs from "vcs.bas"
 load gpdf
 
 window writer( title: "scifi-writer", width: 1200, height: 760 )
@@ -62,6 +64,8 @@ window writer( title: "scifi-writer", width: 1200, height: 760 )
 
     menu "Story"
         item act_compile( label: "Compile the book", shortcut: "Ctrl+B" )
+        separator()
+        item act_git( label: "Keep its history in git", enabled: false )
     end menu
 
     menu "Chapter"
@@ -225,6 +229,10 @@ window writer( title: "scifi-writer", width: 1200, height: 760 )
 
     on act_restore.pressed
         restore_previous()
+    end on
+
+    on act_git.pressed
+        start_git()
     end on
 
     on act_compile.pressed
@@ -396,7 +404,17 @@ function new_story_at(path)
         tell("Could not start the story: " + made.error)
         return nothing
     end if
-    return open_story(path)
+    ' Its history in git, by default, when git is installed.
+    kept = ""
+    if lower(g.cfg.git) != "no" and vcs.available() then
+        got = vcs.init(path, "Start the story")
+        kept = (" Its history is kept in git." if got.ok else " Git could not keep its history: " + got.error)
+    end if
+    open_story(path)
+    if kept != "" then
+        tell(trim(writer.read("msg") + kept))
+    end if
+    return nothing
 end function
 
 function ask_open_story()
@@ -521,6 +539,7 @@ function start_chapter()
     reread()
     writer.select("parts", row_of(made.path))
     tell("Started " + made.path + ".")
+    commit_story("Start chapter " + planned.number)
     return nothing
 end function
 
@@ -627,6 +646,7 @@ function update_marks()
     end if
     writer.set("writer", "title", title)
     writer.set("act_save", "enabled", dirty)
+    writer.set("act_git", "enabled", g.folder != "" and not vcs.is_repo(g.folder) and vcs.available())
     at = writer.selected("parts")
     writer.set("act_new_chapter", "enabled", not is_unknown(at) and count(rows) > at and rows[at].kind = "planned")
     return nothing
@@ -660,6 +680,9 @@ function save_current()
         writer.select("parts", at)
     end if
     tell("Saved " + shown_path(g.current) + ".")
+    if not starts_with(g.current, "/") then
+        commit_story("Save " + g.current)
+    end if
     update_marks()
     analyse()
     if starts_with(g.current, "/") then
@@ -1202,6 +1225,7 @@ function finish_summary(note)
         said = said + " The summary failed: " + note
     end if
     tell(said)
+    commit_story(g.draft.done + " chapter " + g.draft.number + ", by " + g.talk.label)
     return nothing
 end function
 
@@ -1463,6 +1487,7 @@ function finish_critique(note)
     matches = g.matches if g.current = g.crit.path else []
     done = write({file}file, critique.items_file(g.crit.number, g.crit.title, g.talk.label, mid(string(now()), 0, 10), found, matches))
     load_items()
+    commit_story("Critique of chapter " + g.crit.number + ", by " + g.talk.label)
     tell("Critiqued chapter " + g.crit.number + ": " + string(count(found)) + " points" + (" and " + string(count(matches)) + " pattern matches" if count(matches) > 0 else "") + ", in " + g.crit.file + ". Tick the ones to act on, then Revise." + (" The last critique is kept as " + kept + "." if kept != "" else ""))
     return nothing
 end function
@@ -1583,6 +1608,36 @@ function discard_revision()
     update_marks()
     analyse()
     tell("Discarded; " + g.current + " is as saved.")
+    return nothing
+end function
+
+' ---------------------------------------------------------------- history in git
+
+' Commit the story's changes, if it is a git repository of its own. A
+' commit that fails says so after whatever the status line already says.
+function commit_story(message)
+    if g.folder = "" or not vcs.is_repo(g.folder) then
+        return nothing
+    end if
+    got = vcs.commit(g.folder, message)
+    if not got.ok then
+        tell(trim(writer.read("msg") + " Git did not commit it: " + got.error))
+    end if
+    return nothing
+end function
+
+' Make the open story a git repository (Story > Keep its history in git).
+function start_git()
+    if g.folder = "" or vcs.is_repo(g.folder) then
+        return nothing
+    end if
+    if not vcs.available() then
+        tell("Git is not installed here.")
+        return nothing
+    end if
+    got = vcs.init(g.folder, "Keep the story's history in git")
+    update_marks()
+    tell(("The story's history is kept in git from now on, in " + g.folder + "/.git." if got.ok else "Git could not keep its history: " + got.error))
     return nothing
 end function
 
@@ -1863,6 +1918,7 @@ function show_style_md(text, said)
     reread()
     writer.select("parts", row_of("style.md"))
     tell(said)
+    commit_story("Style: " + said)
     return nothing
 end function
 
@@ -2493,6 +2549,28 @@ function live_test(here, provider, mode, args_author)
         end if
         return work
     end if
+    if mode = "--git" then
+        ' A new story kept in git, written to as an author would: a save, a
+        ' chapter started and drafted (with the mock's draft), a critique.
+        g.cfg.mock_answers = join_path(here, "../tests/fixtures/mock")
+        folder = join_path(work, "kept-in-git")
+        new_story_at(folder)
+        print "says:       " + replace(writer.read("msg"), work, "<work>")
+        writer.select("parts", row_of("plot.md"))
+        writer.write("prose", "## 1. Arrival" + chr(10) + "- Ada shows the director, Halvorsen, the changed pulse." + chr(10))
+        save_current()
+        writer.select("parts", row_of_label("1 Arrival · not written"))
+        draft_chapter()
+        wait until g.draft.path = "" for 60 seconds
+        critique_chapter()
+        wait until not g.talk.busy for 60 seconds
+        print "says:       " + writer.read("msg")
+        for each c in vcs.recent(folder, 10)
+            print "  " + c.message
+        end for
+        print "status:     " + trim(process.run({ command: "git", args: ["status", "--short"], cwd: folder }).stdout) + "(clean if empty)"
+        return work
+    end if
     if mode = "--compile" then
         ' The demo with the fixture draft as chapter 2, compiled with the
         ' fonts installed here, and checked by epubcheck if it is.
@@ -2716,6 +2794,7 @@ program main(args)
     if count(args) > 0 and args[0] = "--self-test" then
         ' The self-test's model is the mock, whatever the settings say.
         g.cfg.provider = "mock"
+        g.cfg.git = "no"
         g.testing = true
         g.lib = join_path(g.tmp, ".style")
         busy_marks()

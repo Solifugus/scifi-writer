@@ -60,6 +60,10 @@ either way.
   truncates.
 - `unique(xs)` and `reverse(xs)` CHANGE `xs` as well as returning; `sort`
   does not. Write `unique(sort(xs))`. `insert`/`remove` change it too.
+- `tests/git_test.bas` needs git and a git identity. The self-test sets
+  `git: no` so its output does not depend on git; `--live mock --git`
+  drives the window's commits. Never commit to a story folder without its
+  own `.git` (the demo sits inside this repository).
 - A table cannot be a checklist (`to edit` loses a tick's type, has no
   `changed`, cannot be set from a test): checklists are Markdown files
   (`critiques/`, `rules.md`, `style.md`) shown in `to show` tables and
