@@ -84,6 +84,13 @@ problems:
   chapters/04-extra.md:0: no heading in plot.md is chapter 4
   chapters/prologue.md:0: the file name does not start with its chapter number
   characters/broken.md:3: front matter: multi-line strings (| and >) are not taken; put long text in the file's body
+== comments in plot.md are never beats
+  [1] One (line 1)
+      2: A beat.
+      5: Another  beat.
+  [3] Three (line 7)
+      8: Last.
+  uncomment: [a/b c]
 == new_chapter
 chapters/03-the-answer.md ok true
 ---

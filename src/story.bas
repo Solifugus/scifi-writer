@@ -113,7 +113,7 @@ library story
     function read_plot(text)
         chapters = []
         problems = []
-        lines = split(text, chr(10))
+        lines = split(uncomment(text), chr(10))
         for i = 0 to count(lines) - 1
             raw = lines[i]
             t = trim(raw)
@@ -598,6 +598,22 @@ library story
             end if
         end for
         return false
+    end function
+
+    ' Text with its HTML comments (`<!-- ... -->`) taken out: they are the
+    ' author's notes to themselves, never a beat and never sent to a model.
+    ' Each comment leaves its line ends behind, so line numbers hold.
+    function uncomment(text)
+        if find(text, "<!--") = nothing then
+            return text
+        end if
+        out = ""
+        at = 0
+        for each m in match_all(text, "<!--.*?-->", "s")
+            out = out + mid(text, at, m.start - at) + repeat(chr(10), count(split(m.text, chr(10))) - 1)
+            at = m.start + m.length
+        end for
+        return out + mid(text, at, len(text) - at)
     end function
 
     ' The paragraphs of a file's prose: its body split at blank lines, with

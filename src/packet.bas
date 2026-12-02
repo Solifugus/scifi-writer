@@ -412,14 +412,15 @@ library packet
 
     ' ------------------------------------------------------------ helpers
 
-    ' A file's text: the editor's unsaved copy if there is one, else the disk.
+    ' A file's text: the editor's unsaved copy if there is one, else the
+    ' disk; without its HTML comments, which are the author's notes.
     function _text(s, path, unsaved)
         for each u in unsaved
             if u.path = path then
-                return u.text
+                return story.uncomment(u.text)
             end if
         end for
-        return read(join_path(s.folder, path))
+        return story.uncomment(read(join_path(s.folder, path)))
     end function
 
     ' Chapters with a number, in numeric order (insertion sort: a story has

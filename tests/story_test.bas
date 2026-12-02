@@ -60,6 +60,16 @@ program main(args)
     print "== a messy story"
     show(story.read_story(join_path(here, "fixtures/stories/messy")))
 
+    print "== comments in plot.md are never beats"
+    got = story.read_plot("## 1. One" + chr(10) + "- A beat." + chr(10) + "  <!-- a note under it," + chr(10) + "  over two lines -->" + chr(10) + "- Another <!-- inline --> beat." + chr(10) + "<!-- ## 2. Not a heading -->" + chr(10) + "## 3. Three" + chr(10) + "- Last.")
+    for each c in got.chapters
+        print "  [" + c.number + "] " + c.title + " (line " + string(c.line) + ")"
+        for each b in c.beats
+            print "      " + string(b.line) + ": " + b.text
+        end for
+    end for
+    print "  uncomment: [" + replace(story.uncomment("a<!-- x" + chr(10) + "y -->b <!--z-->c"), chr(10), "/") + "]"
+
     print "== new_chapter"
     work = string(temp_dir())
     made = story.new_chapter(work, "3", "The Answer!", join_path(here, "../templates"))
