@@ -263,6 +263,13 @@ Studying produces `traits/<author>.md` in two parts:
    characters would plausibly say". The author edits, deletes and renames
    them.
 
+**Described in general terms.** A trait names a technique, not the
+passage's own pictures: "the strange thing is shown only in fragments", never
+"a flick of dark tendrils". A description that keeps the source's images (a
+staircase, cabmen, an apple barrow) hands them to every draft that follows it,
+which is the pastiche this design exists to avoid; the study request asks for
+general terms, and the author edits any that slip through.
+
 **Mixing.** A story's `style.md` takes traits by name from any number of
 authors, plus tense and point of view, and target ranges for the measured
 ones (for example a sentence-length spread at least as wide as one author's).

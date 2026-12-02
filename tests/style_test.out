@@ -23,13 +23,13 @@
   Jack London: sentences 19.7 (spread 13.1), paragraphs 137.9, dialogue 0.3%, adverbs 9.7/1000
   Mary Shelley: sentences 28 (spread 16.9), paragraphs 201, dialogue 0%, adverbs 8.3/1000
 == the study packet
-  7,230 characters, about 1,808 tokens of 6,000, reply 1200
+  7,396 characters, about 1,849 tokens of 6,000, reply 1200
   instructions · what the model is asked to be
   1-the-coming-of-the-martians.md · whole
   2-the-heat-ray.md · whole
   the question · as typed
   names no one: true
-  squeezed: 4,314 characters, about 1,079 tokens of 1,200, cut back to fit; 2-the-heat-ray.md left out
+  squeezed: 4,480 characters, about 1,120 tokens of 1,200, cut back to fit; 2-the-heat-ray.md left out
 == a model's suggestions read
   [The witness's plain report] Extraordinary events are told in the level voice of someone giving evidence, so the strangeness comes from the facts rather than the adjectives.
   [Places named exactly] Real roads, commons and towns anchor each scene, which makes the impossible feel local and checkable.

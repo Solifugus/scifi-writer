@@ -122,7 +122,7 @@ library packet
     ' not fit are left out, last first.
     function study(name, passages, budget, reply)
         nl = chr(10)
-        intro = "You study prose for a novelist's style library. Name the craft traits that make these passages work, so that another writer can follow them without imitating this writer." + nl + nl + "Give five to eight traits, the most distinctive first. Each is a short name, then what it does on the page and why it works, in one or two sentences. Describe; do not quote more than three words together, and do not name the writer, the book or its characters." + nl + nl + "Write them as a Markdown list and nothing else, one per line: - **Name**: what it does and why it works." + nl + nl + "The passages follow, each under a line naming it."
+        intro = "You study prose for a novelist's style library. Name the craft traits that make these passages work, so that another writer can follow them without imitating this writer." + nl + nl + "Give five to eight traits, the most distinctive first. Each is a short name, then what it does on the page and why it works, in one or two sentences. Describe the technique in general terms that would fit any story: not by these passages' own images, places or events, which a writer following the trait would otherwise copy. Do not quote more than three words together, and do not name the writer, the book or its characters." + nl + nl + "Write them as a Markdown list and nothing else, one per line: - **Name**: what it does and why it works." + nl + nl + "The passages follow, each under a line naming it."
         sections = []
         for i = 0 to count(passages) - 1
             sec = _fixed(passages[i].part, "whole", story.body(passages[i].text))
