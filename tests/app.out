@@ -48,7 +48,7 @@ says:       Saved chapters/01-the-signal.md.
 row:        2 Nobody Believes Her · drafted
 still on:   chapters/02-nobody-believes-her.md
 -- a heading row
-shows:      Characters, memo []
+shows:      Characters, memo [(Characters is a heading. Choose a file under it in the tree to read or edit it.)]
 read only:  true
 -- the checks
 status:     · 1 check
@@ -64,7 +64,7 @@ start on:   true
   | 
   | - Ada stays past dawn and sends the pulse a prime sequence.
   | 
-  | Chapter > Start this chapter's file begins it.
+  | To write it: Draft from its beats (the button below, or Ctrl+D) has the model draft it; Chapter > Start this chapter's file starts an empty file to write it yourself.
 says:       Started chapters/03-the-answer.md.
 shows:      chapters/03-the-answer.md, editable true
 row:        3 The Answer · planned
@@ -145,6 +145,7 @@ critique:   02-nobody-believes-her.md: no pattern matches, checked against the d
 model:      Mock · drafting chapter 2, 0 s
 says:       Drafting chapter 2 from its beats, about 2000 words.
 read only:  true, draft on false
+working:    chapters/02-nobody-believes-her.md · drafting with Mock <mark> <n> words, <n> s
 streaming:  into the memo, title scifi-writer — The Signal, disk untouched true
 summary:    Mock · summarising chapter 2, 0 s, Drafted chapter 2; writing its summary.
 packet:     Summarising chapter 2, to Mock: 1,260 characters, about 315 tokens of 7,892.

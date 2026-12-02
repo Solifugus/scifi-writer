@@ -110,6 +110,7 @@ window writer( title: "scifi-writer", width: 1200, height: 760 )
             markdown preview()
             row
                 button toggle( text: "Preview" )
+                button draft_btn( text: "Draft from its beats" )
                 stretch()
                 text words( label: "" )
             end row
@@ -224,6 +225,10 @@ window writer( title: "scifi-writer", width: 1200, height: 760 )
     end on
 
     on act_draft.pressed
+        draft_chapter()
+    end on
+
+    on draft_btn.pressed
         draft_chapter()
     end on
 
@@ -556,7 +561,7 @@ function show_part(at)
     if row.path = "" then
         g.current = ""
         g.disk = ""
-        writer.write("prose", planned_text(row) if row.kind = "planned" else "")
+        writer.write("prose", planned_text(row) if row.kind = "planned" else "(" + row.label + " is a heading. Choose a file under it in the tree to read or edit it.)")
         writer.set("prose", "read_only", true)
         writer.write("file_label", row.label)
     else
@@ -589,7 +594,7 @@ function planned_text(row)
     for each b in heading.beats
         text = text + "- " + b.text + chr(10)
     end for
-    return text + chr(10) + "Chapter > Start this chapter's file begins it." + chr(10)
+    return text + chr(10) + "To write it: Draft from its beats (the button below, or Ctrl+D) has the model draft it; Chapter > Start this chapter's file starts an empty file to write it yourself." + chr(10)
 end function
 
 ' Hold the memo's text against the file it came from: kept in `g.unsaved`
@@ -857,6 +862,7 @@ function pump()
     if not g.talk.busy then
         return nothing
     end if
+    working()
     if g.talk.provider = "mock" then
         took = 0
         while took < 3 and count(g.talk.pieces) > 0
@@ -969,14 +975,49 @@ function finish_talk(note)
     return nothing
 end function
 
+' While a draft or a revision is written, the line above the editor says so
+' and moves: a turning mark, the words so far and the seconds, redrawn
+' about four times a second.
+function working()
+    if (g.talk.kind != "draft" and g.talk.kind != "revise") or g.current != g.draft.path then
+        return nothing
+    end if
+    g.spin = g.spin + 1
+    if mod(g.spin, 5) != 0 then
+        return nothing
+    end if
+    marks = ["◐", "◓", "◑", "◒"]
+    doing = "drafting" if g.talk.kind = "draft" else "revising"
+    writer.write("file_label", g.draft.path + " · " + doing + " with " + g.talk.label + " " + marks[mod(floor(g.spin / 5), 4)] + " " + string(story.words(g.talk.text)) + " words, " + string(floor(monotonic() - g.talk.started)) + " s")
+    return nothing
+end function
+
 ' What has arrived so far, shown where it belongs.
 function progress()
     if g.talk.kind = "chat" then
         show_chat()
     else if (g.talk.kind = "draft" or g.talk.kind = "revise") and g.current = g.draft.path then
+        ' Writing the whole text puts the view back at the top, so it is
+        ' put where it belongs: following the end as the text arrives, or,
+        ' once the author has scrolled away to read, where they left it.
+        was = writer.scrolled("prose")
+        if is_unknown(g.draft["follow"]) then
+            g.draft.follow = true
+            g.draft.bottom = 0
+        else if g.draft.follow and was != g.draft.bottom then
+            g.draft.follow = false
+        else if not g.draft.follow and was >= g.draft.bottom then
+            g.draft.follow = true
+        end if
         g.loading = true
         writer.write("prose", draft_preview())
         g.loading = false
+        if g.draft.follow then
+            writer.scroll_to("prose", 1000000000)
+            g.draft.bottom = writer.scrolled("prose")
+        else
+            writer.scroll_to("prose", was)
+        end if
     else if g.talk.kind = "study" then
         writer.set("traits_view", "text", "*Studying " + g.studying.name + "…*" + chr(10) + chr(10) + g.talk.text)
     else if g.talk.kind = "critique" then
@@ -1074,7 +1115,7 @@ function busy_marks()
     else
         writer.set("model", "text", model.label(g.cfg) + " · idle")
     end if
-    for each part in ["send", "act_send", "use_ollama", "use_claude", "use_mock", "act_draft", "study",
+    for each part in ["send", "act_send", "use_ollama", "use_claude", "use_mock", "act_draft", "draft_btn", "study",
                       "critique_btn", "act_critique", "revise_btn", "act_revise"]
         writer.set(part, "enabled", not busy)
     end for
@@ -2243,6 +2284,8 @@ function self_test(here)
     print "says:       " + writer.read("msg")
     print "read only:  " + string(writer.read("prose", "read_only")) + ", draft on " + string(writer.read("act_draft", "enabled"))
     wait until find(writer.read("prose"), "Halvorsen's office") != nothing for 10 seconds
+    wait until find(writer.read("file_label"), "drafting with") != nothing for 10 seconds
+    print "working:    " + replace(writer.read("file_label"), regex("[◐◓◑◒] [0-9]+ words, [0-9]+ s"), "<mark> <n> words, <n> s")
     print "streaming:  into the memo, title " + writer.read("writer", "title") + ", disk untouched " + string(read(join_path(demo, "chapters/02-nobody-believes-her.md")) = g.draft.old)
     writer.set("side", "index", 2)
     wait until g.talk.kind = "summary" for 10 seconds
@@ -2751,7 +2794,7 @@ program main(args)
                   text: "", handle: unknown, child: unknown, id: -1, kind: "chat" },
           draft: { path: "", number: "", old: "", words: 0, kept: "", done: "" }, matches: [],
           crit: { path: "", number: "", file: "" }, items: [], revision: { path: "", number: "" },
-          comparing: false, faces: unknown, checking: { child: unknown, out: "", said: "" },
+          comparing: false, spin: 0, faces: unknown, checking: { child: unknown, out: "", said: "" },
           lib: "", examples: join_path(here, "../examples/style"), authors: [],
           studying: { name: "", slug: "" },
           tmp: string(temp_dir()) }

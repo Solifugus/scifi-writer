@@ -399,3 +399,22 @@ this repository never edits it. Design context: [design.md](design.md) §9.
   `continue` in a loop (no such statement; restructured as `if/else`); and
   `hex(n)` (no such function; wrote one with `mod`).
 - **Workaround:** as said.
+
+## 2026-12-01 — human + CC — while: drafting a real story (Elliptic Moon)
+- **Type:** missing-feature
+- **Severity:** medium
+- **What:** a draft streams into a `memo` by `win.write`ing the whole text
+  again with each piece, and each write puts the view back at the top: the
+  author could not see the text arrive below the fold, and a scroll down was
+  undone by the next piece. There is no append verb for a `memo`, and nothing
+  that says "keep the view where it is". Separately, there is no busy or
+  progress widget, so a two-minute request had nothing on screen that moved
+  except the seconds in the status bar, which the author did not notice. (A
+  progress bar is under development in gBASIC, the author says.)
+- **Workaround:** `win.scrolled` before the write and `win.scroll_to` after:
+  follow the end while the author has not scrolled, stay where they put the
+  view when they have, follow again when they come back to the end (tested
+  offscreen at 2,000 words). The line above the editor shows a turning mark,
+  the words so far and the seconds; to be replaced by the progress bar when
+  it lands. Asked for: `win.append(part, text)` that keeps the view, or a
+  `follow` property on a memo.
