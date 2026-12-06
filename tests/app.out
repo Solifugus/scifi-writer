@@ -145,7 +145,7 @@ critique:   02-nobody-believes-her.md: no pattern matches, checked against the d
 model:      Mock · drafting chapter 2, 0 s
 says:       Drafting chapter 2 from its beats, about 2000 words.
 read only:  true, draft on false
-working:    chapters/02-nobody-believes-her.md · drafting with Mock <mark> <n> words, <n> s
+working:    chapters/02-nobody-believes-her.md · drafting with Mock, <n> of about 2000 words; bar shown true, of 2000
 streaming:  into the memo, title scifi-writer — The Signal, disk untouched true
 summary:    Mock · summarising chapter 2, 0 s, Drafted chapter 2; writing its summary.
 packet:     Summarising chapter 2, to Mock: 1,260 characters, about 315 tokens of 7,892.
@@ -157,7 +157,7 @@ fields:     status drafted, words 155
 summary:    Ada shows Halvorsen the changed pulse; he calls it feedback from her own equipment and orders her to stop logging it, and she glimpses the closure letter in his drawer.
 body:       Halvorsen's office smelled of instant coffee and printer toner. Ada set the ...
 kept:       1 version, holding the old text true
-chat:       0 turns
+chat:       0 turns, bar shown false
 -- its critique
 head:       02-nobody-believes-her.md: 5 pattern matches, checked against the default patterns.
   18  "Not X but Y" turns: wasn't the equipment, but
@@ -192,18 +192,18 @@ items:      0; No critique of chapter 2 yet: Critique asks the model for one.
 revise:     Tick the critique items to revise with first.
 model:      Mock · critiquing chapter 2, 0 s, critique on false
 says:       Critiqued chapter 2: 4 points and 5 pattern matches, in critiques/02-nobody-believes-her.md. Tick the ones to act on, then Revise.
-  [] The closure letter is seen too late
-  [] Halvorsen's reason is thin
-  [] The shiver
-  [] Ending on a resolve
-  [] Pattern: "Not X but Y" turns
-  [] Pattern: A shiver down the spine
-  [] Pattern: Eyes widening
-  [] Pattern: Couldn't help but
-  [] Pattern: A chapter that ends on a one-sentence paragraph
+  [ ] The closure letter is seen too late
+  [ ] Halvorsen's reason is thin
+  [ ] The shiver
+  [ ] Ending on a resolve
+  [ ] Pattern: "Not X but Y" turns
+  [ ] Pattern: A shiver down the spine
+  [ ] Pattern: Eyes widening
+  [ ] Pattern: Couldn't help but
+  [ ] Pattern: A chapter that ends on a one-sentence paragraph
 file:       true, tree unchanged true
 item:       The shiver
-ticked:     ✓✓; 9
+ticked:     true false true false; 9 items, name kept: Halvorsen's reason is thin
   | - [x] **The closure letter is seen too late**: The plot puts...
   | - [x] **The shiver**: The shiver down her spine tells her fe...
 -- revise with the ticked items

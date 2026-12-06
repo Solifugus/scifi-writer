@@ -70,13 +70,16 @@ either way.
   `git: no` so its output does not depend on git; `--live mock --git`
   drives the window's commits. Never commit to a story folder without its
   own `.git` (the demo sits inside this repository).
-- A table cannot be a checklist (`to edit` loses a tick's type, has no
-  `changed`, cannot be set from a test): checklists are Markdown files
-  (`critiques/`, `rules.md`, `style.md`) shown in `to show` tables and
-  flipped by a button. `use` is reserved too.
-- A `tree` cannot be left with no row chosen (`select(..., unknown)`
-  raises), so a file shown that is not in the tree (a library traits file,
-  an absolute path in `g.current`) leaves the tree's row as it was.
+- Critique items are a `to edit` table whose boolean field is a check box
+  (`items.changed` writes each tick through to `critiques/<chapter>.md`,
+  which stays the record; a test ticks with `writer.cell(t, row, field,
+  value)`). `use` is reserved.
+- A draft streams into the editor with `writer.append`, which keeps the
+  view; the `progress working` bar (under the editor: a status bar holds
+  only `text` and `stretch`) counts its words against the chapter's length,
+  or shows busy.
+- A file shown that is not in the tree (a library traits file, an absolute
+  path in `g.current`) leaves the tree's row as it was.
 - The style library lives outside the repository (`SCIFI_STYLE`, default
   `<stories>/.style`); tests and `--live --study` use a temporary one.
   Passages there may be private: never copy them into the repository.

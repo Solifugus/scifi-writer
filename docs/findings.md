@@ -448,3 +448,18 @@ this repository never edits it. Design context: [design.md](design.md) §9.
   bar, a checklist). Bringing the project up to date took nine renamed
   calls and one golden.
 - **Workaround:** none needed.
+
+## 2026-12-06 — CC — while: taking up the parts 1.0 built from this log
+- **Type:** language-surprise (a good one), with one small gap
+- **Severity:** low
+- **What:** three workarounds went: `win.append` replaces the
+  scrolled/scroll_to following (it keeps the view itself: follows the end,
+  stays where a reader scrolled, follows again at the end; measured
+  offscreen over a 2,000-word stream); `progress working( max: n )` replaces
+  the turning mark (words against the chapter's length, busy for a chat);
+  and a `to edit` table's boolean field is now a real check box, read back
+  as a boolean, with a `changed` event and `writer.cell(t, row, field,
+  value)` to tick one from a test, so the Tick button went. The gap: a
+  `status` bar refuses a `progress` ("holds `text` and `stretch`"), where
+  a status bar is the usual home of one (Qt's QStatusBar takes any widget).
+- **Workaround:** the bar sits in the row under the editor.

@@ -112,6 +112,7 @@ window writer( title: "scifi-writer", width: 1200, height: 760 )
                 button toggle( text: "Preview" )
                 button draft_btn( text: "Draft from its beats" )
                 stretch()
+                progress working( label: "", max: 0 )
                 text words( label: "" )
             end row
         end column
@@ -147,7 +148,6 @@ window writer( title: "scifi-writer", width: 1200, height: 760 )
                     text crit_head( label: "Choose a chapter to check its prose." )
                     row
                         button critique_btn( text: "Critique" )
-                        button tick(         text: "Tick / untick" )
                         button revise_btn(   text: "Revise with the ticked" )
                         stretch()
                         button compare_btn(  text: "Compare" )
@@ -155,8 +155,8 @@ window writer( title: "scifi-writer", width: 1200, height: 760 )
                     end row
                     tabs crit_tabs
                         tab "Items"
-                            table items to show item_rows
-                                field mark( label: "✓" )
+                            table items to edit item_rows
+                                field ticked( label: "✓" )
                                 field name( label: "Item" )
                             end table
                             markdown item_view()
@@ -252,12 +252,9 @@ window writer( title: "scifi-writer", width: 1200, height: 760 )
         critique_chapter()
     end on
 
-    on tick.pressed
-        tick_item()
-    end on
-
-    on items.activated
-        tick_item()
+    ' A box ticked or unticked in the table is written to the critique file.
+    on items.changed
+        sync_ticks()
     end on
 
     on items.chosen
@@ -572,6 +569,7 @@ function show_part(at)
     end if
     if g.draft.path != "" and row.path = g.draft.path then
         writer.write("prose", draft_preview())
+        g.draft.shown = len(g.talk.text)
         writer.set("prose", "read_only", true)
     end if
     g.loading = false
@@ -845,6 +843,7 @@ function start_request(p)
         t.pieces = model.mock_pieces(model.mock_answer(g.cfg, p))
     end if
     g.talk = t
+    show_bar(g.draft.words if (t.kind = "draft" or t.kind = "revise") else 0)
     return ""
 end function
 
@@ -942,6 +941,7 @@ end function
 ' conversation, with a note saying how it ended.
 function finish_talk(note)
     g.talk.busy = false
+    hide_bar()
     if not is_unknown(g.talk.handle) then
         released = g.talk.handle.release()
     end if
@@ -975,20 +975,38 @@ function finish_talk(note)
     return nothing
 end function
 
-' While a draft or a revision is written, the line above the editor says so
-' and moves: a turning mark, the words so far and the seconds, redrawn
-' about four times a second.
+' While a request runs, the bar in the status line moves: a draft or a
+' revision by its words against the chapter's length, anything else as
+' busy. The line above the editor says how far a draft has got.
 function working()
-    if (g.talk.kind != "draft" and g.talk.kind != "revise") or g.current != g.draft.path then
-        return nothing
-    end if
     g.spin = g.spin + 1
     if mod(g.spin, 5) != 0 then
         return nothing
     end if
-    marks = ["◐", "◓", "◑", "◒"]
-    doing = "drafting" if g.talk.kind = "draft" else "revising"
-    writer.write("file_label", g.draft.path + " · " + doing + " with " + g.talk.label + " " + marks[mod(floor(g.spin / 5), 4)] + " " + string(story.words(g.talk.text)) + " words, " + string(floor(monotonic() - g.talk.started)) + " s")
+    words = story.words(g.talk.text)
+    if g.bar > 0 then
+        writer.write("working", words)
+    end if
+    if (g.talk.kind = "draft" or g.talk.kind = "revise") and g.current = g.draft.path then
+        doing = "drafting" if g.talk.kind = "draft" else "revising"
+        writer.write("file_label", g.draft.path + " · " + doing + " with " + g.talk.label + ", " + string(words) + " of about " + string(g.draft.words) + " words")
+    end if
+    return nothing
+end function
+
+' The bar shown for a request starting (`steps` words, or 0 for busy), or
+' hidden when none runs.
+function show_bar(steps)
+    g.bar = steps
+    writer.set("working", "max", steps)
+    writer.write("working", 0)
+    writer.set("working", "visible", true)
+    return nothing
+end function
+
+function hide_bar()
+    g.bar = 0
+    writer.set("working", "visible", false)
     return nothing
 end function
 
@@ -997,27 +1015,16 @@ function progress()
     if g.talk.kind = "chat" then
         show_chat()
     else if (g.talk.kind = "draft" or g.talk.kind = "revise") and g.current = g.draft.path then
-        ' Writing the whole text puts the view back at the top, so it is
-        ' put where it belongs: following the end as the text arrives, or,
-        ' once the author has scrolled away to read, where they left it.
-        was = writer.scrolled("prose")
-        if is_unknown(g.draft["follow"]) then
-            g.draft.follow = true
-            g.draft.bottom = 0
-        else if g.draft.follow and was != g.draft.bottom then
-            g.draft.follow = false
-        else if not g.draft.follow and was >= g.draft.bottom then
-            g.draft.follow = true
-        end if
+        ' Only what is new is appended: the editor keeps its view, following
+        ' the end, or staying where the author scrolled to read.
         g.loading = true
-        writer.write("prose", draft_preview())
-        g.loading = false
-        if g.draft.follow then
-            writer.scroll_to("prose", 1000000000)
-            g.draft.bottom = writer.scrolled("prose")
-        else
-            writer.scroll_to("prose", was)
+        if is_unknown(g.draft["shown"]) or g.draft.shown > len(g.talk.text) then
+            writer.write("prose", draft_preview())
+        else if len(g.talk.text) > g.draft.shown then
+            writer.append("prose", mid(g.talk.text, g.draft.shown, len(g.talk.text) - g.draft.shown))
         end if
+        g.loading = false
+        g.draft.shown = len(g.talk.text)
     else if g.talk.kind = "study" then
         writer.set("traits_view", "text", "*Studying " + g.studying.name + "…*" + chr(10) + chr(10) + g.talk.text)
     else if g.talk.kind = "critique" then
@@ -1414,6 +1421,7 @@ end function
 
 ' The current chapter's critique items, in the Items table.
 function load_items()
+    g.loading_items = true
     while count(item_rows) > 0
         remove(item_rows, count(item_rows) - 1)
     end while
@@ -1426,9 +1434,10 @@ function load_items()
         end if
     end if
     for each it in g.items
-        append(item_rows, { mark: ("✓" if it.on else ""), name: it.name })
+        append(item_rows, { ticked: it.on, name: it.name })
     end for
     drew = writer.refresh("items")
+    g.loading_items = false
     if is_unknown(c) then
         writer.set("item_view", "text", "")
     else if count(g.items) = 0 then
@@ -1440,7 +1449,7 @@ function load_items()
                 n = n + 1
             end if
         end for
-        writer.set("item_view", "text", "*" + string(count(g.items)) + " items, " + string(n) + " ticked. Choose one to read it; Tick / untick (or a double-click) marks it to revise with.*")
+        writer.set("item_view", "text", "*" + string(count(g.items)) + " items, " + string(n) + " ticked. Choose one to read it; tick its box (or press Space) to revise with it.*")
     end if
     return nothing
 end function
@@ -1455,19 +1464,33 @@ function show_item()
     return nothing
 end function
 
-' Flip the chosen item's box in the critique file.
-function tick_item()
-    at = writer.selected("items")
+' The boxes in the Items table written to the critique file, which stays
+' the record. Anything else edited in the table (an item's name) is put back
+' as the file has it: edit the file to change an item.
+function sync_ticks()
     c = current_chapter()
-    if is_unknown(at) or at >= count(g.items) or is_unknown(c) then
-        tell("Choose a critique item to tick.")
+    if g.loading_items or is_unknown(c) then
         return nothing
     end if
     file = join_path(g.folder, critique.file_for(c.path))
-    done = write({file}file, critique.toggle(read(file), g.items[at].line))
+    text = read(file)
+    flipped = false
+    for i = 0 to min([count(item_rows), count(g.items)]) - 1
+        v = writer.cell("items", i, "ticked")
+        if type(v) = "boolean" and v != g.items[i].on then
+            text = critique.toggle(text, g.items[i].line)
+            flipped = true
+        end if
+    end for
+    at = writer.selected("items")
+    if flipped then
+        done = write({file}file, text)
+    end if
     load_items()
-    writer.select("items", at)
-    show_item()
+    if not is_unknown(at) and at < count(g.items) then
+        writer.select("items", at)
+        show_item()
+    end if
     return nothing
 end function
 
@@ -2285,7 +2308,7 @@ function self_test(here)
     print "read only:  " + string(writer.read("prose", "read_only")) + ", draft on " + string(writer.read("act_draft", "enabled"))
     wait until find(writer.read("prose"), "Halvorsen's office") != nothing for 10 seconds
     wait until find(writer.read("file_label"), "drafting with") != nothing for 10 seconds
-    print "working:    " + replace(writer.read("file_label"), regex("[◐◓◑◒] [0-9]+ words, [0-9]+ s"), "<mark> <n> words, <n> s")
+    print "working:    " + replace(writer.read("file_label"), regex(", [0-9]+ of about"), ", <n> of about") + "; bar shown " + string(writer.read("working", "visible")) + ", of " + string(writer.read("working", "max"))
     print "streaming:  into the memo, title " + writer.read("writer", "title") + ", disk untouched " + string(read(join_path(demo, "chapters/02-nobody-believes-her.md")) = g.draft.old)
     writer.set("side", "index", 2)
     wait until g.talk.kind = "summary" for 10 seconds
@@ -2301,7 +2324,7 @@ function self_test(here)
     print "summary:    " + f.summary
     print "body:       " + first_line(trim(story.body(writer.read("prose")))) + " ..."
     print "kept:       " + string(count(story.versions(demo, "chapters/02-nobody-believes-her.md"))) + " version, holding the old text " + string(read(join_path(demo, story.versions(demo, "chapters/02-nobody-believes-her.md")[0])) = g.draft.old)
-    print "chat:       " + string(count(g.chat)) + " turns"
+    print "chat:       " + string(count(g.chat)) + " turns, bar shown " + string(writer.read("working", "visible"))
     print "-- its critique"
     print "head:       " + writer.read("crit_head")
     for i = 0 to count(match_rows) - 1
@@ -2357,18 +2380,17 @@ function self_test(here)
     wait until not g.talk.busy for 10 seconds
     print "says:       " + writer.read("msg")
     for i = 0 to count(item_rows) - 1
-        print "  [" + writer.cell("items", i, "mark") + "] " + writer.cell("items", i, "name")
+        print "  [" + ("x" if writer.cell("items", i, "ticked") else " ") + "] " + writer.cell("items", i, "name")
     end for
     print "file:       " + string(exists(join_path(demo, "critiques/02-nobody-believes-her.md"))) + ", tree unchanged " + string(is_unknown(row_of("critiques/02-nobody-believes-her.md")))
     writer.select("items", 2)
     print "item:       " + first_line(writer.read("item_view", "shown_text"))
-    writer.invoke("tick", "press")
-    writer.select("items", 0)
-    writer.invoke("tick", "press")
-    writer.select("items", 5)
-    writer.invoke("tick", "press")
-    writer.invoke("tick", "press")
-    print "ticked:     " + writer.cell("items", 0, "mark") + writer.cell("items", 1, "mark") + writer.cell("items", 2, "mark") + writer.cell("items", 5, "mark") + "; " + string(count(critique.read_items(read(join_path(demo, "critiques/02-nobody-believes-her.md")))))
+    writer.cell("items", 2, "ticked", true)
+    writer.cell("items", 0, "ticked", true)
+    writer.cell("items", 5, "ticked", true)
+    writer.cell("items", 5, "ticked", false)
+    writer.cell("items", 1, "name", "Renamed in the table")
+    print "ticked:     " + string(writer.cell("items", 0, "ticked")) + " " + string(writer.cell("items", 1, "ticked")) + " " + string(writer.cell("items", 2, "ticked")) + " " + string(writer.cell("items", 5, "ticked")) + "; " + string(count(critique.read_items(read(join_path(demo, "critiques/02-nobody-believes-her.md"))))) + " items, name kept: " + writer.cell("items", 1, "name")
     for each line in split(read(join_path(demo, "critiques/02-nobody-believes-her.md")), chr(10))
         if starts_with(line, "- [x]") then
             print "  | " + mid(line, 0, 60) + "..."
@@ -2644,8 +2666,7 @@ function live_test(here, provider, mode, args_author)
             print "  - " + it.name + ": " + it.text
         end for
         for i = 0 to min([2, count(g.items) - 1])
-            writer.select("items", i)
-            tick_item()
+            writer.cell("items", i, "ticked", true)
         end for
         started = monotonic()
         revise_chapter()
@@ -2793,8 +2814,8 @@ program main(args)
           talk: { busy: false, provider: "", label: "", started: 0, shown: -1,
                   text: "", handle: unknown, child: unknown, id: -1, kind: "chat" },
           draft: { path: "", number: "", old: "", words: 0, kept: "", done: "" }, matches: [],
-          crit: { path: "", number: "", file: "" }, items: [], revision: { path: "", number: "" },
-          comparing: false, spin: 0, faces: unknown, checking: { child: unknown, out: "", said: "" },
+          crit: { path: "", number: "", file: "" }, items: [], loading_items: false, revision: { path: "", number: "" },
+          comparing: false, spin: 0, bar: 0, faces: unknown, checking: { child: unknown, out: "", said: "" },
           lib: "", examples: join_path(here, "../examples/style"), authors: [],
           studying: { name: "", slug: "" },
           tmp: string(temp_dir()) }
@@ -2830,6 +2851,7 @@ program main(args)
     ui.open(writer)
     writer.set("preview", "visible", false)
     writer.set("packet_text", "read_only", true)
+    writer.set("working", "visible", false)
     writer.set("packet_text", "wrap", true)
     sized = writer.resize_panes("parts", [250, 520, 430])
     beat = timer.every(0.05)
