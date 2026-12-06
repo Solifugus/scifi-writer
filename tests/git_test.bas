@@ -43,5 +43,5 @@ program main(args)
 
     print "inside another repository: " + string(vcs.is_repo(join_path(here, "../examples/stories/the-signal")))
     print "not a repository: " + string(vcs.recent(join_path(work, "nowhere"), 5))
-    gone = remove_tree({dir}work)
+    gone = delete_tree({dir}work)
 end program

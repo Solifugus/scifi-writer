@@ -78,5 +78,5 @@ program main(args)
     again = story.new_chapter(work, "3", "The Answer!", join_path(here, "../templates"))
     print "again: " + again.error
     print "slugs: " + story.slug("Nobody Believes Her") + " | " + story.slug("  —  ") + " | " + story.slug("12 Monkeys, 3 Ways")
-    gone = remove_tree({dir}work)
+    gone = delete_tree({dir}work)
 end program

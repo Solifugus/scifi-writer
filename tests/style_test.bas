@@ -130,5 +130,5 @@ program main(args)
     for each c in style.against(dm, st.targets)
         print "  " + c.key + ": " + string(c.value) + " against " + c.target + ": " + c.verdict
     end for
-    gone = remove_tree({dir}directory_name(lib))
+    gone = delete_tree({dir}directory_name(lib))
 end program

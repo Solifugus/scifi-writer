@@ -418,3 +418,33 @@ this repository never edits it. Design context: [design.md](design.md) §9.
   the words so far and the seconds; to be replaced by the progress bar when
   it lands. Asked for: `win.append(part, text)` that keeps the view, or a
   `follow` property on a memo.
+
+## 2026-12-06 — CC — while: bringing scifi-writer up to the 1.0 renames
+- **Type:** missing-feature (before 1.0)
+- **Severity:** medium
+- **What:** of the renames this project met, `--check` reports one
+  (`remove_tree` -> `delete_tree`, with a clear message naming the new
+  word) and passes the rest: `timer.cancel` (now `timer.stop`), and
+  `win.caret`, `win.caret_to`, `win.selection`, `win.select_text` (now the
+  `caret` and `selection` properties). Each is refused only when the line
+  runs, with an equally clear message, so a program that passes `--check`
+  can still fail the first time a dialog, a timer's end or a checks row is
+  reached. After 1.0, when renames give way to deprecations, the same gap
+  would hide them too. Measured with a five-line program: `--check` exit 0;
+  running it, "timer.cancel is now timer.stop (renamed before 1.0)".
+- **Workaround:** grepped for every old name in the compatibility list and
+  ran every golden test and live path. Asked for: `--check` to know module
+  verbs and window methods the way it knows builtins.
+
+## 2026-12-06 — CC — while: the same
+- **Type:** language-surprise (a good one)
+- **Severity:** low
+- **What:** the 1.0 sweep read this log (docs/compatibility_1_0.md §5.1)
+  and fixed or ruled on most of it: the tree accepting `unknown`, the
+  `markdown` part's read-back (the window spike now records that `text`
+  reads back as written), `--doc` entries for `copy`, `floor`, `zip`,
+  `insert` and `--doc reserved`, a raise in a handler setting the exit
+  status, and new parts this project asked for (memo append, a progress
+  bar, a checklist). Bringing the project up to date took nine renamed
+  calls and one golden.
+- **Workaround:** none needed.

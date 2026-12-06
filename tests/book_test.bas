@@ -91,5 +91,5 @@ program main(args)
     again = join_path(work, "again.epub")
     done = zip.write({file}again, book.epub(b, "2026-11-28T12:00:00Z"))
     print "  same bytes twice: " + string(read(file) = read(again))
-    gone = remove_tree({dir}work)
+    gone = delete_tree({dir}work)
 end program

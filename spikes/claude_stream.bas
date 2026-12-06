@@ -119,7 +119,7 @@ program main(args)
     end watch
 
     rc = ui.run()
-    cancelled = timer.cancel(beat)
+    cancelled = timer.stop(beat)
 
     print "exit code:             " + string(g.exit_code)
     print "reported an error:     " + string(g.is_error) + (" (" + g.result + ")" if g.is_error else "")

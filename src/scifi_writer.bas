@@ -523,7 +523,7 @@ function go_to_problem(at)
     end if
     writer.select("parts", row)
     if p.line > 0 then
-        writer.caret_to("prose", p.line, 1)
+        writer.set("prose", "caret", { line: p.line, column: 1 })
     end if
     return nothing
 end function
@@ -1393,7 +1393,7 @@ function go_to_match(at)
         return nothing
     end if
     f = g.matches[at]
-    writer.select_text("prose", f.line, f.column, f.line2, f.column2)
+    writer.set("prose", "selection", { line: f.line, column: f.column, line2: f.line2, column2: f.column2 })
     return nothing
 end function
 
@@ -2182,7 +2182,7 @@ function self_test(here)
         print "  " + writer.cell("checks", i, "where") + "  " + writer.cell("checks", i, "what")
     end for
     writer.select("checks", 0)
-    print "jumped to:  " + writer.read("file_label") + " line " + string(writer.caret("prose").line)
+    print "jumped to:  " + writer.read("file_label") + " line " + string(writer.read("prose", "caret").line)
 
     print "-- a chapter the plot names but no file holds"
     writer.select("parts", row_of_label("3 The Answer · not written"))
@@ -2312,7 +2312,7 @@ function self_test(here)
     end for
     print "highlights: " + string(count(writer.highlights("prose")))
     writer.select("matches", 1)
-    print "selected:   " + writer.selection("prose").text
+    print "selected:   " + writer.read("prose", "selection").text
 
     print "-- bring back the previous version"
     drafted = writer.read("prose")
@@ -2548,7 +2548,7 @@ function self_test(here)
     print "stashed:    " + string(count(g.stashed)) + " " + stash_shape([g.stashed[1]])
     print "kept text:  " + string(read(join_path(join_path(work, "the-long-dark"), g.stashed[1])) = "## 1. A beginning" + chr(10))
 
-    gone = remove_tree({dir}work)
+    gone = delete_tree({dir}work)
     return nothing
 end function
 
@@ -2843,8 +2843,8 @@ program main(args)
         busy_marks()
         refresh_authors()
         self_test(here)
-        cancelled = timer.cancel(beat)
-        gone = remove_tree({dir}g.tmp)
+        cancelled = timer.stop(beat)
+        gone = delete_tree({dir}g.tmp)
         return
     end if
     if count(args) > 1 and args[0] = "--live" then
@@ -2853,9 +2853,9 @@ program main(args)
         if contains(args, "--stay") then
             rc = ui.run()
         end if
-        gone = remove_tree({dir}work)
-        cancelled = timer.cancel(beat)
-        gone = remove_tree({dir}g.tmp)
+        gone = delete_tree({dir}work)
+        cancelled = timer.stop(beat)
+        gone = delete_tree({dir}g.tmp)
         return
     end if
 
@@ -2871,6 +2871,6 @@ program main(args)
     end if
     rc = ui.run()
     stop_talk("")
-    cancelled = timer.cancel(beat)
-    gone = remove_tree({dir}g.tmp)
+    cancelled = timer.stop(beat)
+    gone = delete_tree({dir}g.tmp)
 end program

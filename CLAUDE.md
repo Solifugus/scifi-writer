@@ -37,10 +37,10 @@ either way.
   gets a copy: return the new value and let the owner assign it.
 - `watch` goes inside `program`, and is declared before the thing it watches
   starts (`http.events` before `http.start`).
-- `ui.stop()` does not cancel timers: `timer.cancel` every repeating timer or
+- `ui.stop()` does not stop timers: `timer.stop` every repeating timer or
   the program never exits.
-- A `markdown` part is shown with `win.set(part, "text", t)`, not `write`, and
-  its `text` reads back rewritten by Qt. The `memo` is the source.
+- A `markdown` part is shown with `win.set(part, "text", t)`. The `memo` is
+  the source of a file's text.
 - `find` misses with `nothing`: test `!= nothing`. `len`, `find` and `mid`
   count characters, not bytes.
 - `"\"` does not close: a backslash is `chr(92)`. `max` takes one array.
@@ -58,8 +58,14 @@ either way.
 - `to`, `load`, `error`, `on` and `new` are reserved (`from` is not);
   `copy(a, b)` copies a file. There is no `int`: `floor` (undocumented)
   truncates.
-- `unique(xs)` and `reverse(xs)` CHANGE `xs` as well as returning; `sort`
-  does not. Write `unique(sort(xs))`. `insert`/`remove` change it too.
+- `sort(xs)`, `unique(xs)` and `reverse(xs)` CHANGE `xs` as well as
+  returning it (ruled to stay for 1.0, docs/compatibility_1_0.md §5.1), as
+  `insert`/`remove` do. Use them on a value whose old order you do not need,
+  or on a copy: `unique(sort(concat([], xs)))`.
+- Renamed before 1.0, refused at run time (not by `--check`): `timer.stop`
+  (was `cancel`), `delete_tree` (was `remove_tree`), and the caret and
+  selection as properties: `win.read(part, "caret")`,
+  `win.set(part, "selection", { line, column, line2, column2 })`.
 - `tests/git_test.bas` needs git and a git identity. The self-test sets
   `git: no` so its output does not depend on git; `--live mock --git`
   drives the window's commits. Never commit to a story folder without its

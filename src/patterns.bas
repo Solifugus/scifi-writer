@@ -73,7 +73,7 @@ library patterns
 
     ' Every match of the ticked patterns in a file's text, in order of
     ' position: [ { line, column, line2, column2, what, found } ].
-    ' `column2` is the position just after the match, as `select_text` and
+    ' `column2` is the position just after the match, as the `selection` property and
     ' `highlight_text` take it.
     function check(pats, text)
         lines = split(replace(text, chr(13), ""), chr(10))

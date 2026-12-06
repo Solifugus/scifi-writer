@@ -127,7 +127,7 @@ program main(args)
                      body: body, timeout: 300 })
 
     rc = ui.run()
-    cancelled = timer.cancel(beat)
+    cancelled = timer.stop(beat)
 
     print "model:                 " + model
     print "status:                " + string(g.status) + (" " + g.error if g.error != "" else "")

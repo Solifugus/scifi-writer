@@ -108,7 +108,7 @@ program main(args)
     end for
     print "  names: " + string(shapes)
     print "  none: " + string(story.versions(work, "chapters/09-none.md"))
-    gone = remove_tree({dir}work)
+    gone = delete_tree({dir}work)
 
     print "== a chapter given a new body"
     old = read(join_path(demo.folder, "chapters/01-the-signal.md"))

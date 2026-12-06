@@ -67,9 +67,10 @@ program main(args)
     writer.write("prose", "The pulse came at *3:12*, the way it always did." + chr(10) + chr(10) + "* * *" + chr(10) + chr(10) + "She logged it as noise.")
     writer.invoke("show_preview", "press")
     print "word count shown:             " + writer.read("words")
-    ' The preview's `text` reads back as Qt's own re-serialization (`* * *`
-    ' becomes `- - -`), so the memo is the only source of a chapter's text.
-    print "preview text is Qt's rewrite: " + string(writer.read("preview", "text") != writer.read("prose"))
+    ' The preview's `text` reads back as written (until gBASIC's fix of
+    ' 2026-12-02 it was Qt's own re-serialization, `* * *` becoming `- - -`).
+    ' The memo stays the source of a chapter's text either way.
+    print "preview reads back as written: " + string(writer.read("preview", "text") = writer.read("prose"))
     print "preview renders emphasis:     " + string(find(writer.read("preview", "shown_text"), "*3:12*") = nothing)
 
     writer.write("ask", "Does chapter 2 move too fast?")
